@@ -60,12 +60,16 @@ the market-phase weighting in `learned research lessons` keys off.
 
 Unlike the daily run, review **every** sector in `sectors.md`, not only the ones in today's news.
 Apply the review test in `sectors_readme.md` to each. This is the run where stale sector entries
-get corrected and genuinely new sectors get added.
+get corrected and genuinely new sectors get added. Research and fill any field still marked `TODO`.
 
 ### Phase 4 — Tracked stock review
 
 Review the watchlist as a whole: which stocks have gone stale, which profiles are missing, which
 have upcoming catalysts (earnings, lock-up expiries, announcements) during the week.
+
+Maintenance: for each profile, check `sections_needing_refresh` in both `stock_profile.json` and
+`financial_valuation_snapshot.json`, and research what is needed to fill them. The daily run only
+fills profile gaps that the day's news happens to answer.
 
 ### Phase 5 — Hypotheses for the week
 

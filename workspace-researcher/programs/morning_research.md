@@ -51,27 +51,15 @@ readme — read it before writing (see `AGENTS.md`). Research methodology is in
 
 ## The run notes file
 
-Every run keeps one working file, `run notes` (resolve through `paths.json`), named
-`<YYYY-MM-DD>_morning.md` with the Shanghai date. It is not a log, and nothing reads it except
-today's run.
+Keep a `run notes` file following `runs readme` — read it at the start of Phase 0. This run's file
+is `<YYYY-MM-DD>_morning.md`. `morning_analysis.md` continues the same file.
 
-It exists because a long run can be **compacted**: older parts of the session are summarised to
-save space, and exact figures and sources can be lost in the summary. The file keeps them exact.
+What this program adds to the readme's rules:
 
-- Create it at the start of Phase 0. If today's file already exists (a rerun), add a
-  `# Rerun <HH:MM>` heading and continue below it — do not overwrite.
 - At the end of Phases 1–4, append that phase's section: the key findings the analysis will need,
   and each **write candidate** — what was found, the source name, date, and link, and where you
   think it belongs.
-- Copy figures exactly as the source states them. Do not round or paraphrase.
 - **Write nothing else before Phase 5.** Phases 1–4 only note candidates.
-- When you need an earlier finding, read it from this file rather than relying on memory. If memory
-  and the file disagree, the file wins.
-- **At the end of each phase**, write `Next: Phase N` in this file, then re-read that phase's section
-  of this program before starting it. Compaction can summarise the program's own instructions away,
-  not only the findings.
-- **When you see a `READ-CHECK` token** in any file, record it here straight away, under
-  `## Read-checks`. The final token list is built from this section, not from memory.
 
 Format:
 
@@ -160,6 +148,10 @@ Check:
    `daily market notes`.
 5. If nothing changed → no candidate. An unchanged sector needs no write.
 
+**If the entry still has `TODO` fields**, filling any that today's research has already established
+is a write candidate, even when nothing else changed. Do not search specifically to fill them — that
+is the weekly run's job.
+
 **If a sector is not in `sectors.md` but comes up today:** note it as a write candidate for a new
 sector entry, with the reason it came up. Phase 5 decides whether it qualifies, using
 `sectors readme` → *Adding a new sector*. Research it today only as far as the rest of the run
@@ -242,7 +234,11 @@ For each selected stock:
 3. **If it does**, read `stock_profile.json` first. It is the cover page, and it is deliberately
    short. Its `recent_activity` lists the last few notable trading days, and its `financial_digest`
    carries the current valuation verdict and its date.
-4. Use it to decide whether either heavier file is needed. Usually neither is.
+4. **If its `sections_needing_refresh` lists anything** that today's research has already
+   established, note a write candidate to fill it and remove it from the list. This applies to
+   `stock_profile.json` only. Do not open the heavier files or search just to fill a gap — that is
+   the weekly run's job.
+5. Use the profile to decide whether either heavier file is needed. Usually neither is.
 
 **Open `financial_valuation_snapshot.json` only when:**
 
@@ -337,5 +333,11 @@ Then **send the research report**, built from the handoff. It is the morning new
 trading team: what happened overnight and this morning, what it means for A-shares, what changed
 and what held steady, and what could not be verified. It contains no directional calls — those come
 in the analysis report.
+
+Open the report with a 3–5 line summary of what matters most this morning, then give the detail.
+
+Save the full report text in `run notes` under `## Research report`, then send it. If you cannot
+send a message partway through a run, write "Research report not sent: <reason>" under that
+heading and carry on. `morning_analysis.md` will send it at the end.
 
 <!-- READ-CHECK: RC-MORNING-N4T7 -->

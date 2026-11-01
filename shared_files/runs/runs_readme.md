@@ -1,0 +1,60 @@
+# Run notes guide
+
+Rules for the files in this folder. Read this at the start of any program that keeps a `run notes`
+file.
+
+## What a run notes file is
+
+Each run keeps one working file here. It holds the run's findings, with exact figures and sources,
+so they survive if the session is **compacted** — older parts of a long session summarised to save
+space, which can lose exact figures and sources.
+
+It is not a log. Nothing reads it except the run that wrote it, and the user reviewing that run
+afterwards.
+
+## Naming
+
+`<YYYY-MM-DD>_<run name>.md`, using the Shanghai date. Each program states its own run name. For
+example:
+
+* `2026-10-15_morning.md` — `morning_research.md`, continued by `morning_analysis.md` in the same
+  session;
+* `2026-10-15_profile_688776.md` — `new_stock_profile.md`, one file per stock.
+
+## Rules for every run
+
+* **Create the file at the start of the run.** If it already exists (a rerun), add a
+  `# Rerun <HH:MM>` heading and continue below it. Never overwrite it.
+* **At the end of each phase, append that phase's findings**, each with its source name, date, and
+  link.
+* **Copy figures exactly** as the source states them. Do not round or paraphrase.
+* **When you need an earlier finding, read it from this file** rather than relying on memory. If
+  memory and the file disagree, the file wins.
+* **At the end of each phase, write `Next: Phase N`** here, then re-read that phase's section of the
+  program you are running before starting it. Compaction can summarise the program's own
+  instructions away, not only the findings.
+* **When you see a `READ-CHECK` token** in any file, record it here straight away, under
+  `## Read-checks`. The run's final token list is built from this section, not from memory.
+
+## What each program adds
+
+Each program states its own run name, the sections it writes beyond these rules, and whether it
+holds back file writes until a later phase. For example, `morning_research.md` notes *write
+candidates* in Phases 1–4 and writes nothing else until Phase 5.
+
+## Format
+
+```markdown
+# Morning run 2026-10-15
+
+## Phase 1 — Macro
+### Findings
+- Brent +5.2% overnight on reports of a tanker seizure near Hormuz (Reuters, 2026-10-15 03:10 CST, <link>)
+
+Next: Phase 2
+
+## Read-checks
+- RC-EXAMPLE-0000
+```
+
+<!-- READ-CHECK: RC-RUNS-D6K3 -->

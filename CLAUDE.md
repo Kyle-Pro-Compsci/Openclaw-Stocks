@@ -84,6 +84,7 @@ Keeping these separate is a core design goal. Never merge them.
 | Weekly self-improvement / lesson curation | `workspace-researcher/programs/weekly_reflection.md` |
 | Source quality and credibility | `shared_files/source_guide.md` |
 | JSONL log schemas | `shared_files/logs/logs_readme.md` |
+| Run notes files (naming, how to keep one) | `shared_files/runs/runs_readme.md` |
 | `sectors.md` maintenance | `shared_files/sectors/sectors_readme.md` |
 | Watchlist schema | `shared_files/tracked_stocks/tracked_stocks_readme.md` |
 | Stock profile rules | `shared_files/stock_profiles/stock_profiles_readme.md` |
@@ -135,6 +136,7 @@ cannot.
 | `RC-TRACKED-Z3D7` | `shared_files/tracked_stocks/tracked_stocks_readme.md` | bottom |
 | `RC-PROFILES-R6L8` | `shared_files/stock_profiles/stock_profiles_readme.md` | bottom |
 | `RC-PRIOR-F8K2` | `shared_files/user_research_priorities.md` | bottom |
+| `RC-RUNS-D6K3` | `shared_files/runs/runs_readme.md` | bottom |
 | `RC-SECRDME-TOP-T8B3` | `shared_files/sectors/sectors_readme.md` | **top** |
 | `RC-SECRDME-END-W5J1` | `shared_files/sectors/sectors_readme.md` | **bottom** |
 | `RC-SECTORS-P2N6` | `shared_files/sectors/sectors.md` | header |

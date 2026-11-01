@@ -198,7 +198,12 @@ outcome, not a failed run.
 ## Phase 6: Report
 
 The analysis report, sent after the research report. Do not repeat the research report's news —
-the team has just read it. Lead with the call:
+the team has just read it.
+
+**If the research report was not sent**, check `run notes` → `## Research report`. If it says "not
+sent", put the saved research report first in your final output, then this report.
+
+Open with a 3–5 line summary: the market call and the calls you hold with most conviction. Then:
 
 1. **The call** — the day's calls, ranked by conviction, each with its *why*. Abstentions stated
    as such

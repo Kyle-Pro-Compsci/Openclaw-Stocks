@@ -83,6 +83,43 @@ Ideas deliberately not built yet. Each says what would make it worth doing.
 - **Daily summary note for steady days** — one `type: summary` observation per run, so a quiet
   market is recorded in the logs and not only in the report. (Now planned for the post-close run;
   see Item 12.)
+- **Shorter reports for Feishu.** Reports go out in full for now (decided 2026-10-27). Condense them
+  if the team finds them too long to read on a phone, or if Feishu formatting makes them hard to
+  read. Each report already opens with a 3–5 line summary, so a short version could be that
+  summary plus a link to the full text.
+- **Multiple agents (supervisor, researcher, analyst, trader…).** The user's original aim: each
+  agent specialises in one domain, and a supervisor structure allows more autonomy later — for
+  example an automated trading agent. Brainstorm notes (2026-10-27):
+  - *Who sends the reports to Feishu* is open. For now the researcher sends them directly.
+    `workspace/` (the supervisor) is still the default template.
+  - *The main benefit of separate agents is a separate context window* (less compaction pressure)
+    and separate permissions. Specialised instructions alone do not need a separate agent — the
+    program files already give each run its own instructions.
+  - *Run notes already make a research/analysis split cheap*: the analysis reads only the
+    `## Handoff` section, so it could run in a different agent with no redesign. Split only if
+    measured runs show compaction hurting the analysis (see Item 6, which kept them in one
+    session).
+  - *A trading agent is the strongest case for separation*, and the reason is safety, not
+    specialisation: its own tools and permissions, hard limits, a human approval step at first,
+    and paper trading before real money. The research agent should never be able to place orders.
+    It should consume logged predictions, and only once `market outcomes` shows a scored track
+    record — trading on uncalibrated calls is the main risk.
+  - **First use case — the supervisor as dispatcher (user agreed, 2026-10-28).** The supervisor
+    answers questions in Feishu, hands research or analysis tasks to the researcher, and times them
+    so they never interrupt a scheduled run. It should answer a "help" request with the list of
+    available commands — add a stock (`new_stock_profile.md`; `active` unless told otherwise),
+    switch a stock between `active` and `passive`, stop following one (`off`), research a topic,
+    and so on. Other useful supervisor jobs: checking that each
+    scheduled run finished and reporting if it did not; reviewing the edits the post-close run
+    proposes (Item 12) before a human approves them.
+  - **Keep tabs on: a checker agent (user agreed, 2026-10-28).** It reads a report before it is
+    sent and checks each claim against the run notes and sources, catching invented figures. This
+    mirrors the independent review agents used when designing this system. Add it if a run gets
+    too complicated, if runs show compaction, or if reviews start finding mistakes in reports.
+  - Unverified: how OpenClaw agents message or start each other. Check the docs before designing
+    any of this.
+  - Revisit when: measured runs show compaction problems, chat traffic interferes with runs, or
+    trading becomes a real goal.
 
 ## Open Review Items
 
@@ -520,3 +557,40 @@ predictions; add that when the weekly run is designed, not before.
 **Knock-on drift:** `research_playbook.md` → *Taking a stance* still says every stance carries a
 confidence and what would make it wrong. Views no longer need those. Align it during the clarity
 rewrite (Item 15).
+
+### 17. No running record of the market's overall state
+
+Raised by the user (2026-10-30), during a sharp market dip: the system needs to keep track of where
+the market is — the phase of the cycle, the prevailing narrative, and the mood — both on the first
+run and every day after.
+
+What exists today:
+
+- `morning_research.md` Phase 2 judges a **market regime** each morning, but only for that day. It
+  is written to `run notes` and the reports, and nowhere lasting.
+- `learned research lessons` tags each lesson with the **market phase** it was learned in, and says
+  to compare it with "today's market". Nothing stores today's phase, so every run has to judge it
+  afresh.
+- `weekly_research.md` Phase 2 plans a weekly regime read, with an open question about where to
+  store it.
+- The *Market Phase Tracker* note near the top of this file asked for "a running tracker". It was
+  never built.
+
+Two different timescales are mixed together:
+
+- **The phase** — weeks to months: bull, bear, 震荡 (range-bound), and so on. Changes rarely.
+- **Today's mood** — risk-on, risk-off, a sharp dip, a rebound. Changes daily.
+
+The lessons file's phase list also mixes in what drives the market (`policy-driven`,
+`liquidity-driven`, `theme-driven`), which is a third thing.
+
+Proposed: a `market_state.md` shared file, treated like `sectors.md` but for the whole market, with
+its own readme. Possible contents: the current phase and since when; the evidence for it; what
+would signal a change of phase; the prevailing narrative; mood and positioning gauges (turnover,
+margin balance, limit-up and limit-down counts, northbound flows); and the last few notable market
+days, kept as a short window. The morning run reads it and updates it when it changes; the weekly
+run reviews it in full; the first run establishes it; the analysis takes its prior market view from
+it.
+
+To decide with the user: the fields, the phase vocabulary (and whether to split phase from driver),
+and how it relates to the weekly baseline question in `weekly_research.md`.

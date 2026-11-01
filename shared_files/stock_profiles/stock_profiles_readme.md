@@ -134,7 +134,8 @@ later. History is never time-critical.
 3. Fill what the research actually established; leave the rest `unknown`. Label starting
    hypotheses about what moves the stock `[research]` (see *Checking what moves the stock*).
 4. Set `created_at` and the `last_updated` / `as_of` fields.
-5. List what is still unfilled in `sections_needing_refresh`.
+5. List what is still unfilled in `sections_needing_refresh`. Each file keeps its own list for its
+   own sections.
 
 Baseline creation is a research task in its own right. If a daily run cannot do it properly, create
 the profile with what is known and flag the gaps — do not let a thin profile later be mistaken for
