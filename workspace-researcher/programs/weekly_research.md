@@ -1,5 +1,7 @@
 # Weekly Research Run
 
+Run name: weekly_research
+
 > **Status: outline / WIP.** The daily `morning_research.md` run is the priority; this program is
 > sketched but not yet ready for a cron job. Do not schedule it until it has been walked through
 > end to end.

@@ -95,6 +95,10 @@ This labelling matters: it lets `weekly_reflection.md` score scripted output aga
 output separately, and answer whether the agent does better when given room to think. Without the
 tag, the two are indistinguishable and the question cannot be answered.
 
+**Flag ideas about how the market behaves.** If you notice something that might be a pattern, a cause,
+or a player's motive, write it as a `notebook:` note in `daily market notes` (see `logs readme`). Do
+not develop it during a daily run. The weekend run decides whether it goes into `market notebook`.
+
 **Limits.** Independent thinking does not override the baseline conduct rules, source discipline,
 or the write rules in the readmes. Prefer depth on one good self-directed thread over scattering
 attention across many. If your own judgment contradicts the program, follow the program and flag
@@ -246,6 +250,19 @@ Store interpreted behavior and notable events, not raw minute-level data.
 Predictions are only worth making when they can be evaluated later. A good one names the target and
 horizon, states the expected move or scenario, gives the thesis and the evidence behind it, sets a
 confidence, and states what would invalidate it and what to check later.
+
+**Setting the confidence.** It is the chance that the prediction will be scored a `hit`, as a number in
+steps of 0.1. Set it in this order:
+
+1. Write down the other ways this could turn out, as if each were your call. For example: semis
+   outperform, move in line, or underperform.
+2. Ask how often each one happens on an ordinary day. That is your starting point.
+3. Move from there only as far as today's evidence justifies.
+4. Give each outcome a chance, adding up to 1. Your call's share is the `confidence`, and the rest are
+   the `alternatives`.
+
+Models tend to be overconfident, so treat 0.8 and above as rare. If another outcome has a higher chance
+than your call, change the call.
 
 Do not force a prediction from weak evidence — "no high-quality prediction today" is a valid
 outcome, and is different from hedging. The exact log schema is in `logs readme`.

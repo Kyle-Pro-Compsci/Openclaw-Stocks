@@ -1,5 +1,7 @@
 # Morning Analysis Run
 
+Run name: morning (continues the file `morning_research.md` created)
+
 ## Purpose
 
 Turn the morning's research into a view. This program decides **what is likely to happen today**,
@@ -52,11 +54,15 @@ hold today's updated versions, so they cannot serve as "before".
 
 **Read fresh from the files:**
 
-* `prediction log` — open predictions (horizon not yet passed);
+* `prediction log` — open predictions (those with no outcome yet). Only the last two weeks of
+  entries need reading;
 * `market outcomes` — the results of recent predictions, matched to them by `linked_prediction_id`.
   The prediction log itself is never edited; outcomes only ever live here;
 * `daily market notes` — the most recent run's `view` notes;
 * `learned research lessons` — the lessons that could apply to today's setup;
+* `market closes` — the last five sessions, to see how each sector and stock has traded recently;
+* `market notebook` — the last few weeks and the active entries. These are hypotheses: a reason to
+  look at something, not a reason to call it;
 * `sectors` — the current entry for each sector in the handoff, i.e. today's updated state (heat,
   stage, move quality, watch points);
 * the `stock_profile.json` of each stock in the handoff — today's working detail (key levels, news
@@ -106,7 +112,7 @@ time, and data that will exist to settle it.
 
 | Call | Kind |
 |---|---|
-| "Semiconductor index outperforms 上证指数 by the 11:30 close" | Prediction |
+| "Semiconductor index outperforms 上证指数 by the lunch break (11:30)" | Prediction |
 | "上证指数 closes up on the day" | Prediction |
 | "Semis look strong while the overseas lead holds" | View |
 | "This rally feels late" | View |
@@ -168,7 +174,7 @@ evidence for that read is thin — for example, no price data — say so.
 Under each call from Phases 2–4, state in a line or two:
 
 * the evidence it rests on, and whether that evidence is established or inferred;
-* which lesson or past call, right or wrong, shaped it — if any;
+* which lesson, notebook entry, or past call, right or wrong, shaped it — if any;
 * what would make it wrong.
 
 Until scored outcomes exist, say "no track record yet" rather than leaving the line out.
@@ -183,7 +189,7 @@ Each call from Phases 2–4 was judged a prediction or a view under *Prediction 
 one once:
 
 * **Prediction** → append to `prediction log`, with the thesis, evidence, confidence, invalidation,
-  and what to check later.
+  and what to check later. If it rests on a notebook entry, add that entry's tag.
 * **View** → append to `daily market notes` with `kind: view`.
 
 Every call also appears in the report, labelled **prediction** or **view**.

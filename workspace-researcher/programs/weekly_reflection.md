@@ -1,77 +1,201 @@
 # Weekly Reflection
 
+Run name: weekly_reflection
+
 ## Purpose
 
-The weekly self-improvement pass. Reviews the week's predictions against what actually happened,
-records the raw review, and promotes anything durable into curated lessons.
+Look back over one week of trading to make the system's **analysis** better. It does three things:
 
-This program **reflects**; it does not research. The weekly deep-research run that sets the
-baseline for the coming week is `weekly_research.md`, and it is a separate program.
+1. scores the week, and works out *why* calls went right or wrong;
+2. thinks freely about how the market and the tracked stocks behave, and keeps `market notebook` and
+   each stock's claims about what moves it;
+3. turns what has proven durable into `learned research lessons`.
 
-Runs once per week, after the last trading session of the week.
+It runs once a week, at the weekend, after the last session's post-close run. It is the only run that
+draws lessons. The daily runs record and score, so that a week of evidence builds up first.
 
-## Inputs
+## Scope
 
-Resolve through `paths.json`:
+This program does not:
 
-- `daily market notes` — the week's entries
-- `prediction log` — predictions made during the week
-- `market outcomes` — outcomes recorded by `daily_reflection.md`
-- `learned research lessons` — the current curated set, to avoid re-learning what is already known
+* make predictions, or update sectors — the daily runs do that;
+* change anything in a stock profile except `why_it_moves`, `news_filter`, `how_it_trades` (but not its
+  `key_levels`), and `change_log`;
+* do the coming week's research — that is `weekly_research.md`;
+* change any program, readme, or `AGENTS.md`. It reports problems it noticed, and the user decides.
 
-## Steps
+## Where the rules live
 
-1. Read the week's entries from `daily market notes`.
-2. Read the week's predictions and their matching outcomes. Predictions with no recorded outcome
-   are themselves a finding — note them rather than quietly skipping them.
-3. Assess: what worked, what failed, and what was merely luck. A correct call for the wrong reason
-   is a failure, not a success.
-4. Look for patterns across the week rather than judging each prediction in isolation. One miss is
-   noise; the same kind of miss three times is a lesson.
-5. Write the raw weekly summary to `weekly reflections` — read `logs readme` first for the schema.
-6. Promote durable lessons into `learned research lessons`, following the curation rules below.
+| Step | Rules |
+|---|---|
+| Log formats, verdicts, the `notebook:` prefix and tags | `logs readme` |
+| Notebook entries, statuses, rules of evidence; notebook or profile? | the header of `market notebook` |
+| A stock's claims and their labels | `stock profiles readme` → *Checking what moves the stock* |
+| Lesson format, and how to change a lesson | the header of `learned research lessons` |
+| Independent judgment | `research_playbook.md` → *Self Thinking* |
+| Sources, for any search | `source guide` |
+| Trading days | `market calendar` (its `_note` explains it) |
 
-## Curating `learned_research_lessons.md`
+## Run notes
 
-`weekly reflections` is the raw record. `learned research lessons` is the curated set the morning
-run reads every day. Most reflections should **not** graduate. Read the file's own header for the
-entry format before appending.
+Keep a `run notes` file following `runs readme`. This run's file is
+`weekly_reflection/<YYYY-MM-DD>.md`, using the date of the week's last session.
 
-**A reflection graduates into a lesson when:**
+Work in Phases 1–6 and record everything in `run notes`. Change the shared files only in Phase 7.
 
-- it has recurred, or it cost something significant once;
-- it is stated as a rule that would change a future decision, not as a description of what
-  happened;
-- it is not already covered by an existing lesson. If it refines one, edit that lesson instead of
-  adding a near-duplicate.
+## Phase 0: Setup
 
-**It does not graduate when:**
+1. **Find the week.** It is the most recent week whose sessions are all over, going by
+   `market calendar`. Note its first and last session.
+2. **Stop if it is already done.** If `weekly reflections` has an entry with that last session as its
+   `trading_date`, reply "Operation complete: this week is already reviewed." and stop.
+3. **Create the `run notes` file.** Read `logs readme`.
+4. **Read the week:**
+   * `prediction log` and `market outcomes` — every prediction with a `check_date` in the week, and
+     its outcome;
+   * `market closes` — the week's sessions;
+   * `daily market notes` — the week's entries;
+   * `learned research lessons` and `market notebook`, in full, and the recent `notebook evidence`;
+   * for each `active` stock, and each `passive` stock that had a notable day this week:
+     `stock_profile.json`, and the week's entries in its `trading_history.jsonl`.
+5. **Note what is missing:** sessions with no `market closes` entry, and predictions that were due but
+   have no outcome. These are findings too.
 
-- it is a one-off observation with no clear repeat mechanism;
-- it is a market fact rather than a lesson about how to research — market facts belong in
-  `daily market notes` or `sectors.md`;
-- it restates something already in the playbook or a readme.
+## Phase 1: Score the week
 
-**Tag the market phase.** Record the phase the lesson was learned in (`bull`, `bear`,
-`consolidation/震荡`, `policy-driven`, `liquidity-driven`, `theme-driven`, `unclear`). A lesson
-learned in one phase may not hold in another, and the morning run relies on this tag to weight it.
+List the week's scored predictions in `run notes`, one line each: `id`, target, `horizon`, `verdict`,
+`thesis_held`, `self_directed`. Do not re-rate any `confidence`.
 
-**Retiring a lesson.** When later evidence contradicts a lesson, mark it `still valid?: no` with the
-contradicting evidence attached. Do not delete it — a struck lesson records something already
-tried, which prevents re-learning it. Only delete a lesson that was factually wrong when written.
+Sort them into this grid, writing the ids in each box so the counts can be checked:
 
-**Keep it readable.** The morning run reads this file every day. If it grows past roughly 30 active
-lessons, consolidate overlapping ones rather than letting it sprawl. Struck lessons can be grouped
-at the bottom.
+| | Reasoning held (`yes`) | Reasoning did not hold (`no`) |
+|---|---|---|
+| **`hit`** | **Sound hit** | **Lucky hit** |
+| **`miss`** | **Unlucky miss** | **Plain miss** |
 
-## Output
+Then list separately: `partial`, `unscoreable`, and any hit or miss where `thesis_held` is `unclear`.
+Last, count hits out of the total for scripted and for self-directed predictions.
 
-A short summary for the user:
+A week is a small sample. With fewer than about five predictions in a group, report the count and
+draw nothing from it.
 
-- what was predicted versus what happened;
-- hit rate and, more usefully, the *character* of the misses;
-- lessons promoted this week, and lessons struck;
-- anything the coming week's `weekly_research.md` run should specifically investigate.
+## Phase 2: Find out why
 
-Separate facts, interpretation, and uncertainty as in any other output. If the week produced no
-durable lesson, say so — do not manufacture one to show progress.
+**Sound hits:** what made the call work? Say whether it was a way of thinking that could be repeated,
+or only that day's circumstances. A hit on something that happens most days proves little.
+
+**Everything else:** decide the main reason:
+
+| Reason | Meaning |
+|---|---|
+| Missed information | It was available before the call, and we did not find or use it |
+| Reasoning | We had the facts and drew the wrong conclusion |
+| Weighing | We saw the right factors and judged the wrong one to matter most |
+| Timing | The cause worked, but sooner or later than we said |
+| Size | The cause worked, but less strongly than we said |
+| New event | Something happened afterwards that could not have been known |
+| Badly formed | The prediction could not be settled as written |
+
+Say what, if anything, would have led to a better call. "Nothing would have" is an honest answer. For
+a lucky hit, say what really moved the market.
+
+Then look across the week, and at earlier entries in `weekly reflections`. One miss is noise. The same
+kind of miss three times is a pattern.
+
+## Phase 3: How views aged
+
+For each `kind: view` note from the week and the week before, compare it with `market closes`: borne
+out, contradicted, or too early to say. Could it have been stated precisely enough to be a
+prediction? If that keeps being yes, it is a finding.
+
+## Phase 4: Think freely about the market
+
+Step back from scores. This is open thinking: follow what interests you, and disagree with the rest
+of the system if you see reason to.
+
+1. **Write the week in your own words** — a few sentences on what kind of week it was, what the market
+   seemed to care about, and what surprised you.
+2. **Collect ideas:** the week's `notebook:` notes; anything from Phases 2 and 3; and your own. Read
+   `market background` if you want a prompt. Ask in particular:
+   * Did something move together, or in sequence, that nobody connected?
+   * What was the state doing, and what might it want?
+   * Who seemed to be buying and selling, and why?
+   * What should have moved the market, and did not?
+3. **Go through the stocks, one at a time,** with the market ideas in mind. Compare the week with what
+   each profile claims moves it: what was confirmed, what was contradicted, what is new?
+4. **Connect the two:**
+   * Did several stocks show the same thing? It may be an idea for the notebook.
+   * Does a notebook idea only ever fit one stock? It belongs in that stock's profile.
+   * Did a stock break a pattern the rest followed? That says something about the stock, or about the
+     pattern.
+5. **Follow up with at most five searches**, where a fact would strengthen or sink an idea.
+
+Use your judgment about what is worth keeping. A quiet week may produce nothing. A strange or
+half-formed idea is welcome, as a `hunch`.
+
+## Phase 5: Prepare the notebook and profile changes
+
+Note write candidates. For the notebook, following its header:
+
+1. **New entries** from Phase 4, and their `origin` evidence.
+2. **New evidence** for existing entries, for and against. Include the outcomes of predictions that
+   carry an entry's tag.
+3. **One deliberate counter-check.** Pick an active entry that you find convincing, and look for
+   evidence against it.
+4. **Status changes**, with the reason: promoted, merged, or retired.
+5. **The week in your own words**, for *The last few weeks*.
+
+For each stock's claims, following `stock profiles readme`:
+
+6. **New claims**, labelled `[hunch: <date>]`.
+7. **Upgrades to `[observed]`**, and claims to remove, each with its line for `change_log`.
+
+## Phase 6: Choose lessons
+
+A lesson is a rule that would change a future decision. Most weeks should produce few or none.
+
+**Add a lesson when** it has recurred, or cost something significant once; it says what to do
+differently; and no existing lesson covers it. A notebook entry can graduate when it has become a
+dependable rule about how to research or analyse.
+
+**Do not add** a one-off, a market fact, or something the playbook or a readme already says.
+
+Check existing lessons against the week: did any help, or turn out wrong? If a lesson was contradicted,
+note a candidate to mark it. If there are more than about 30 valid lessons, note which overlap.
+
+## Phase 7: Write
+
+1. **Read `run notes` in full.** Work from it, not from memory.
+2. **Before each write, check it is not already there.** A run that stopped partway may have made some
+   of these changes.
+3. **Write, in this order:**
+   1. **`notebook evidence`** — the evidence from Phase 5, one line each.
+   2. **`market notebook`** — the candidates from Phase 5, by `edit` only. Count the `Evidence` line
+      from `notebook evidence`.
+   3. **stock profiles** — the claim changes from Phase 5, by `edit` only, one field at a time.
+   4. **`learned research lessons`** — the candidates from Phase 6, as its header describes.
+   5. **`weekly reflections`, last** — one entry for the week. It marks the week as done.
+4. **Record in `run notes`** what you wrote, and anything you could not write.
+
+## Phase 8: Report
+
+Send a report to the Feishu group as the run's final reply. Open with 3–4 lines: the week's score, and
+the most useful thing learned.
+
+1. **Score** — the grid from Phase 1 with its counts, and the calls in each box.
+2. **Why** — what made the sound hits work, what the misses had in common, and what would have helped.
+3. **Views** — how they aged.
+4. **Lessons** — added and struck. If there were none, say so. Do not invent one to show progress.
+5. **Notebook and stocks** — new entries, new stock claims, and status changes, one line each,
+   presented as hypotheses.
+6. **For next week** — what `weekly_research.md` or the morning runs should look into.
+7. **Problems noticed** — instructions that were unclear or contradicted each other, sources that
+   failed, and runs that did not happen. Facts only, for the user to act on.
+
+Keep facts, interpretation, and uncertainty apart, as in every report.
+
+At the end, list every token from the `## Read-checks` section of `run notes` (see
+`research_playbook.md` → *Read-check tokens*). Then say whether you saw a compaction summary during
+the run (yes / no).
+
+<!-- READ-CHECK: RC-WEEKREF-B6T4 -->

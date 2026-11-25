@@ -1,6 +1,6 @@
 # OpenClaw JSONL Log Format Guide
 
-This file documents the format and rules for all append-only logs in `shared/`.
+This file documents the format and rules for all append-only logs in `shared_files/logs/`.
 
 ---
 
@@ -8,18 +8,24 @@ This file documents the format and rules for all append-only logs in `shared/`.
 
 1. Each `.jsonl` file is **one valid JSON object per line**.
 2. Never overwrite existing entries. Only append.
-3. Use **ISO 8601 timestamps** in UTC: `YYYY-MM-DDTHH:MM:SSZ`.
-4. Each entry should include a unique `id` (string) for reference.
-5. Optional fields may be `null` if unknown.
-6. Linking between logs (predictions → outcomes) uses the field `linked_prediction_id`, carrying
-   the `id` of the prediction being evaluated. Use `null` when an entry does not evaluate a
-   specific prediction.
+3. **`timestamp` is Shanghai time**, when the entry was written: `YYYY-MM-DDTHH:MM:SS+08:00`.
+4. **`trading_date` is the A-share session the entry is about**, as `YYYY-MM-DD`. For a run before the
+   open, that is today's session, not the previous one. If today has no session (a weekend or a
+   holiday), use the next session for anything looking ahead, and the last session for anything
+   looking back.
+5. **Every entry has a unique `id`:** `<prefix>-<YYYYMMDD>-<NNN>`, using the entry's `trading_date`.
+   The prefixes are `pred`, `out`, `note`, `refl`, `close`, and `evid`. For `NNN`, find the highest number already used
+   in that file for that date and add one, starting at `001`. Never reuse an `id`.
+6. Optional fields may be `null` if unknown.
+7. Linking between logs (predictions → outcomes) uses the field `linked_prediction_id`, carrying
+   the `id` of the prediction being evaluated.
 
 ---
 
 ## prediction_log.jsonl
 
-Each line represents a stock prediction or research note.
+Each line is one prediction, about any target type. Broader calls that cannot be scored are `view`
+notes in `daily market notes`.
 
 **Purpose**
 
@@ -29,31 +35,39 @@ After a stock market prediction is made, it is recorded here to be reviewed late
 
 | Field | Type | Description |
 |-------|------|-------------|
-| id | string | Unique identifier for this prediction |
-| timestamp | string | ISO 8601 UTC time |
+| id | string | Unique identifier, e.g. `pred-20250617-001` |
+| timestamp | string | When this was written, in Shanghai time |
+| trading_date | string | The session the prediction starts from |
+| check_date | string | The trading date it can be scored on. For `open`, `morning_session`, and `full_day`, this is the same as `trading_date`. For `weekly`, it is the last session of that week |
 | target_type | string | What is being predicted: `stock`, `sector`, `theme`, or `index`. There is deliberately no `market` value — express a broad call against a specific index so it stays scoreable |
 | target_code | string \| null | Stock code (e.g. `"600519"`) or index code. `null` for a sector/theme with no code |
 | target_name | string | Human-readable target, e.g. `"贵州茅台"`, `"semiconductors"`, `"上证指数"` |
-| horizon | string | Timeframe, e.g. `"open"`, `"morning_session"`, `"full_day"`, `"weekly"` |
+| horizon | string | One of: `open`, `morning_session`, `full_day`, `weekly` |
 | context | string | News and financial context behind the prediction |
 | thesis | string | Reasoning — why this outcome follows from the context |
 | evidence | array | Specific observations supporting the thesis, each with its source |
 | predicted_move | string | Up/down/neutral, outperform/underperform, or a numeric change |
-| confidence | number | 0.0–1.0 |
+| confidence | number | The chance that this will be scored a `hit`, in steps of 0.1, from 0.1 to 0.9. How to set it is in `research_playbook.md` → *Prediction quality*. Never changed afterwards |
+| alternatives | array | The other ways it could turn out, each with its chance, e.g. `["in line with 上证指数 (0.2)", "underperforms (0.2)"]`. With `confidence`, they add up to 1 |
 | invalidation | string | Condition that would prove the prediction wrong |
-| what_to_check_later | string | What to look at when evaluating this — makes review mechanical |
+| what_to_check_later | string | The exact figure or comparison that settles this, so that scoring needs no judgment about what was meant |
 | self_directed | boolean | `true` if this came from the agent's own initiative rather than a prescribed program step |
-| tags | array | Optional list of tags, e.g., `["macro", "earnings"]` |
+| tags | array | Optional list of tags, e.g., `["macro", "earnings"]`. A prediction that rests on a `market notebook` entry carries that entry's number as a tag, e.g. `"notebook:N-004"` |
 
 `target_type` + `target_code` + `target_name` replace the older `stock_code`/`stock_name` pair, so
 that a sector or index prediction no longer has to be written as `"stock_code": "SECTOR"`.
+
+**A prediction is open until it has an outcome** in `market outcomes`. It is due for scoring once its
+`check_date` has arrived.
 
 **Example:**
 
 ```json
 {
   "id": "pred-20250617-001",
-  "timestamp": "2025-06-17T09:30:00Z",
+  "timestamp": "2025-06-17T08:42:00+08:00",
+  "trading_date": "2025-06-17",
+  "check_date": "2025-06-17",
   "target_type": "sector",
   "target_code": null,
   "target_name": "semiconductors",
@@ -65,7 +79,8 @@ that a sector or index prediction no longer has to be written as `"stock_code": 
     "SMIC ADR +4.2% (Reuters, 2025-06-17)"
   ],
   "predicted_move": "outperform",
-  "confidence": 0.62,
+  "confidence": 0.6,
+  "alternatives": ["in line with 上证指数 (0.2)", "underperforms 上证指数 (0.2)"],
   "invalidation": "fails to outperform by midday or negative policy/news catalyst appears",
   "what_to_check_later": "半导体 sector index vs 上证指数 at 11:30 close; whether turnover expanded",
   "self_directed": false,
@@ -77,21 +92,65 @@ that a sector or index prediction no longer has to be written as `"stock_code": 
 
 ## market_outcomes.jsonl
 
-Each line represents the actual market outcome corresponding to a prediction. Use `linked_prediction_id` to tie an outcome to a specific prediction when applicable. Use `null` for general market notes that do not evaluate a single prediction.
+Each line is the scored result of one prediction. Every outcome links to a prediction. General notes
+on how the market went belong in `daily market notes`.
 
 **Fields:**
 
 | Field | Type | Description |
 |-------|------|-------------|
-| id | string | Unique identifier for this outcome |
-| timestamp | string | ISO 8601 UTC time |
+| id | string | Unique identifier, e.g. `out-20250617-001` |
+| timestamp | string | When this was written, in Shanghai time |
+| trading_date | string | The session the result comes from: the prediction's `check_date` |
 | target_type | string | Matches the prediction: `stock`, `sector`, `theme`, or `index` |
 | target_code | string \| null | Stock or index code; `null` for a sector/theme with no code |
 | target_name | string | Human-readable target |
-| horizon | string | Timeframe, should match the prediction's horizon |
-| actual_move | string | Up/down/neutral or numeric change |
-| linked_prediction_id | string \| null | `id` of the prediction this outcome corresponds to, or null |
-| notes | string | Optional additional commentary — what happened, and whether the thesis held |
+| horizon | string | Matches the prediction's horizon |
+| actual_move | string | What happened, with the exact figures the prediction's `what_to_check_later` asked for |
+| verdict | string | One of: `hit`, `partial`, `miss`, `unscoreable` (see below) |
+| thesis_held | string | Whether the prediction's reasoning played out: `yes`, `no`, or `unclear`. Ask: did the cause it named really operate, and push the way it said? Judged separately from `verdict`. A `miss` can still be `yes`: the cause pushed as expected, but too late, too weakly, or against something stronger |
+| linked_prediction_id | string | `id` of the prediction this outcome scores |
+| sources | array | Where each figure came from, with its date |
+| notes | string \| null | What happened, and any reason for the verdict. Required for `partial` and `unscoreable` |
+
+**Verdicts:**
+
+- `hit` — the prediction was met as stated.
+- `partial` — only for a prediction with two or more parts, when some were met and some were not. A
+  near miss on a single threshold is a `miss`.
+- `miss` — the prediction was not met.
+- `unscoreable` — the figure could not be found, or the prediction turned out too vague to settle.
+  Say which in `notes`. These still count: a run of them means the predictions or the data need
+  fixing.
+
+**Every prediction is settled within one session of its `check_date`.** If the figure is missing on
+the `check_date`, the next post-close run tries once more, then marks it `unscoreable`. So any
+prediction more than two weeks old already has an outcome, and only recent entries need reading to
+find open ones.
+
+**One outcome per prediction.** Check for an existing outcome before writing one. To correct a wrong
+outcome, append a new one with the same `linked_prediction_id` and say what it corrects in `notes`.
+The latest entry stands.
+
+**Example:**
+
+```json
+{
+  "id": "out-20250617-001",
+  "timestamp": "2025-06-17T15:41:00+08:00",
+  "trading_date": "2025-06-17",
+  "target_type": "sector",
+  "target_code": null,
+  "target_name": "semiconductors",
+  "horizon": "morning_session",
+  "actual_move": "半导体 index +1.8% at the 11:30 close, 上证指数 +0.4%; turnover up on the previous session",
+  "verdict": "hit",
+  "thesis_held": "yes",
+  "linked_prediction_id": "pred-20250617-001",
+  "sources": ["东方财富, 2025-06-17"],
+  "notes": null
+}
+```
 
 ---
 
@@ -103,13 +162,15 @@ Each line represents a daily macro, news, or sector observation. Used for the da
 
 | Field | Type | Description |
 |-------|------|-------------|
-| id | string | Unique identifier for this note |
-| timestamp | string | ISO 8601 UTC time |
+| id | string | Unique identifier, e.g. `note-20250617-001` |
+| timestamp | string | When this was written, in Shanghai time |
+| trading_date | string | The session this note is about |
 | type | string | One of: "macro", "sector", "stock", "policy", "sentiment", "summary" |
-| kind | string | `observation` — what happened or was found, including your reading of it. `view` — what you think will happen, when it is too broad to score as a prediction. `morning_research.md` writes observations; `morning_analysis.md` writes views |
-| subject | string | Topic or ticker, e.g., "US futures", "semiconductors", "600519" |
+| kind | string | `observation` — what happened or was found, including your reading of it. `view` — what you think will happen, when it is too broad to score as a prediction. Runs that record what happened write observations; `morning_analysis.md` writes views |
+| subject | string | Topic or ticker, e.g., "US futures", "semiconductors", "600519". Start it with `notebook:` for an idea about how the market behaves that the weekend run should consider for `market notebook`, e.g. "notebook: policy headlines fading by midday" |
 | content | string | Concise observation or summary |
 | sources | array | Optional list of source names/URLs |
+| self_directed | boolean | `true` if this note came from the agent's own initiative rather than a prescribed program step |
 | open_question | string \| null | What this note leaves unresolved — e.g. "confirm whether the order announcement is officially disclosed". `null` when the note is self-contained |
 | linked_prediction_id | string \| null | Related prediction, if any |
 
@@ -142,12 +203,14 @@ the *price* did after a notable day.
 ```json
 {
   "id": "note-20250617-001",
-  "timestamp": "2025-06-17T09:00:00Z",
+  "timestamp": "2025-06-17T08:15:00+08:00",
+  "trading_date": "2025-06-17",
   "type": "macro",
   "kind": "observation",
   "subject": "US futures",
   "content": "S&P 500 futures +0.4% pre-market on tech earnings beat",
   "sources": ["Bloomberg"],
+  "self_directed": false,
   "open_question": null,
   "linked_prediction_id": null
 }
@@ -155,18 +218,103 @@ the *price* did after a notable day.
 
 ---
 
-## weekly_reflections.jsonl
+## market_closes.jsonl
 
-Each line summarizes lessons learned or insights from a weekly review.
+One line per trading session: the closing figures for the market, the watched sectors, and every
+tracked stock. `post_close_results.md` writes it.
+
+It is the system's own record of prices, so later runs can see how things traded without searching
+again. The morning runs read the last few sessions; `weekly_reflection.md` reads the week.
 
 **Fields:**
 
 | Field | Type | Description |
 |-------|------|-------------|
-| id | string | Unique identifier for reflection |
-| timestamp | string | ISO 8601 UTC time |
+| id | string | Unique identifier, e.g. `close-20250617-001` |
+| timestamp | string | When this was written, in Shanghai time |
+| trading_date | string | The session these figures are from |
+| indices | array | One object per index: `{ "name", "code", "open", "high", "low", "close", "change_pct" }` |
+| market | object | `{ "turnover_yi", "advancers", "decliners", "limit_up", "limit_down" }` |
+| sectors | array | One object per sector: `{ "name", "index_used", "change_pct", "note" }`. Every sector in `sectors.md`, plus the day's three strongest and three weakest |
+| stocks | array | One object per `active` and `passive` stock: `{ "code", "name", "tracking", "open", "high", "low", "close", "change_pct", "turnover_yi", "turnover_rate", "notable" }` |
+| sources | array | Where the figures came from, with dates |
+| gaps | array | Each figure that could not be found. Empty if none |
+| corrects | string \| null | Normally `null`. For a correction: the `id` of the entry it replaces, and why, e.g. `"close-20250617-001: wrong turnover figure"` |
+
+**Values:**
+
+- Every figure is a plain number, so it can be compared by a script. Never include a unit or a sign
+  like `%` in the value.
+- `change_pct` is in percent, so `-1.23` means −1.23%.
+- `turnover_yi` is the money traded (成交额) in 亿元. `1.12万亿` is `11200`, and `3.4亿` is `3.4`.
+- `turnover_rate` is 换手率 in percent: shares traded as a share of tradable shares. Providers count
+  tradable shares differently, so use the same provider every day and name it in `sources`.
+- `notable` is `true` if the day qualifies as notable under `stock profiles readme`.
+- A figure that could not be found is `null`, and is also listed in `gaps`. Never estimate one.
+
+**One entry per session.** It is written last in the post-close run, so it also marks the session
+as done. To correct an entry, append a new one with the same `trading_date`, and fill in
+`corrects`. The latest entry stands.
+
+**Example** (shortened to one item per list):
+
+```json
+{
+  "id": "close-20250617-001",
+  "timestamp": "2025-06-17T15:38:00+08:00",
+  "trading_date": "2025-06-17",
+  "indices": [{"name": "上证指数", "code": "000001", "open": 3385.12, "high": 3408.9, "low": 3379.55, "close": 3401.48, "change_pct": 0.42}],
+  "market": {"turnover_yi": 11200, "advancers": 3105, "decliners": 1987, "limit_up": 68, "limit_down": 4},
+  "sectors": [{"name": "半导体", "index_used": "申万半导体", "change_pct": 1.84, "note": "led by equipment names"}],
+  "stocks": [{"code": "688776.SH", "name": "国光电气", "tracking": "active", "open": 61.2, "high": 63.4, "low": 60.95, "close": 63.05, "change_pct": 2.91, "turnover_yi": 3.4, "turnover_rate": 2.1, "notable": false}],
+  "sources": ["东方财富, 2025-06-17 15:35"],
+  "gaps": [],
+  "corrects": null
+}
+```
+
+---
+
+## notebook_evidence.jsonl
+
+Each line is one piece of evidence about one `market notebook` entry. Only `weekly_reflection.md`
+writes it.
+
+**Fields:**
+
+| Field | Type | Description |
+|-------|------|-------------|
+| id | string | Unique identifier, e.g. `evid-20250617-001` |
+| timestamp | string | When this was written, in Shanghai time |
+| trading_date | string | The session the evidence is from |
+| entry | string | The notebook entry, e.g. `N-004` |
+| role | string | `origin` — what suggested the idea, which does not test it. `for` or `against` — from a session after the entry was written. `mixed` — it points both ways |
+| what | string | What happened, in a sentence or two, with exact figures |
+| linked_ids | array | Log entries it rests on, such as an outcome of a prediction carrying the entry's tag. Empty if none |
+| sources | array | Sources, with dates. Empty if the linked entries already carry them |
+
+One line per entry and event. Before adding one, check that the same entry does not already have a
+line for that event.
+
+---
+
+## weekly_reflections.jsonl
+
+Each line is the record of one weekly review, one entry per week. It is written last in
+`weekly_reflection.md`, so it also marks the week as done.
+
+**Fields:**
+
+| Field | Type | Description |
+|-------|------|-------------|
+| id | string | Unique identifier, e.g. `refl-20250620-001` |
+| timestamp | string | When this was written, in Shanghai time |
+| trading_date | string | The last session of the week under review |
 | summary | string | Summary of what worked, what failed, or notable insights |
-| recommendations | string | Suggested improvements for future research |
+| week_story | string | The week in the agent's own words, in full, as written for `market notebook` |
+| scorecard | object | `{ "hit", "partial", "miss", "unscoreable", "sound_hits", "lucky_hits", "unlucky_misses", "plain_misses", "thesis_unclear", "self_directed_hit", "self_directed_total" }`, all numbers, so weeks can be compared |
+| main_reasons | array | Why calls went right or wrong, as `{ "reason", "prediction_ids" }`, using the reasons in `weekly_reflection.md` Phase 2 |
+| recommendations | string | Suggested improvements for future research, and problems noticed in how the runs went |
 | linked_predictions | array | List of prediction IDs referenced |
 | linked_outcomes | array | List of outcome IDs referenced |
 <!-- READ-CHECK: RC-LOGS-H9V4 -->

@@ -123,9 +123,11 @@ These guides are not a gate, and will be tuned after real runs. Record a day tha
 them if you judge it notable, and say why in `note`. Skip a day that meets one but tells you nothing
 about this stock — for example, a move that simply matched the whole market's.
 
-**Write the entry a few days after the fact.** `follow_through` cannot be known on the day itself,
-and the file is append-only, so waiting until follow-through is visible avoids editing entries
-later. History is never time-critical.
+**Write the entry at the next session's close.** `follow_through` cannot be known on the day itself,
+and the file is append-only, so the entry waits until follow-through is visible. In A-shares, whether
+a big move holds is mostly settled by the next session. On the notable day, the post-close run adds
+it to `recent_activity` with `follow_through: pending`. At the next close it fills in
+`follow_through` and writes the history entry.
 
 ## Creating a profile for a new stock
 
@@ -150,7 +152,7 @@ Two independent triggers. Check **both**.
 | File | Default refresh |
 |---|---|
 | `financial_valuation_snapshot.json` | Each new 季报 / 半年报 / 年报; the valuation half re-checked monthly, or sooner after a large move |
-| `stock_profile.json` | Its behavior fields (personality, key levels) every 2–4 weeks while actively tracked — these go stale fastest. The rest quarterly, or whenever the narrative changes |
+| `stock_profile.json` | Claims about what moves it and how it trades: every weekend, by `weekly_reflection.md`. Key levels: by the post-close run when one breaks. The rest quarterly, or whenever the narrative changes |
 
 `trading_history.jsonl` has no refresh cadence — it is append-only and never goes stale. Entries are
 added when a notable day occurs, not on a schedule.
@@ -209,13 +211,17 @@ came from, so a guess is never mistaken for an established pattern:
   `[observed: 2026-09-03, 2026-09-17, 2026-10-02] Jumps on its own contract announcements`. List the
   dates rather than a count, so every claim can be traced back to its entries.
 
-At each refresh of the behavior fields (every 2–4 weeks, see *Staleness*):
+- `[hunch: <date>]` — an idea of your own, written on that date. The days that gave you the idea do
+  not support it. Only history entries after that date can turn it into `[observed]`.
 
-1. Re-read the history entries added since the last refresh.
+`weekly_reflection.md` checks these claims every weekend, alongside `market notebook`:
+
+1. Re-read the history entries added since the last check.
 2. Group them by cause. Count only `cause_basis: sourced` entries as strong evidence.
-3. Update `why_it_moves`, `news_filter`, and `how_it_trades`, with the new labels. Upgrade
-   `[research]` claims the record supports; drop claims it contradicts or has stopped supporting.
-4. Note in `change_log` what changed and why.
+3. Update `why_it_moves`, `news_filter`, and `how_it_trades`, with the new labels. Upgrade `[research]`
+   and `[hunch]` claims the record supports. Remove claims it contradicts.
+4. Note in `change_log` every claim added, upgraded, or removed, with its old wording and why. A
+   removed claim then stays on record.
 
 ## Seeding history for a new stock
 

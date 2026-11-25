@@ -1,0 +1,6 @@
+{
+  "_note": "Weekdays when the Shanghai and Shenzhen exchanges are closed, listed by year as YYYY-MM-DD. Weekends are always closed and are not listed, including weekend days that are official make-up working days (调休). Any weekday not listed is a trading day. The user fills in each year from the exchanges' holiday notice, which usually comes out in December. If the current year is missing, say so in the report and treat every weekday as a trading day.",
+  "closed_weekdays": {},
+  "source": "",
+  "last_updated": ""
+}

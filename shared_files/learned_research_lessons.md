@@ -40,6 +40,10 @@ Rules:
 - State it as an actionable rule, not a summary of what happened.
 - A one-off observation is not a lesson. It needs to have recurred, or to have cost something.
 - Append at the end of the Lessons section. Never rewrite this header.
+- **Do not reword a lesson.** Only two things in an existing lesson may change: add to its
+  `Evidence`, and update its `still valid?` line.
+- **To refine a lesson, or merge several,** append a new lesson that says which ones it replaces, by
+  their dates. Then mark each old one `still valid?: no, replaced by YYYY/MM/DD`.
 
 <!-- READ-CHECK: RC-LESSONS-C1Y5 -->
 

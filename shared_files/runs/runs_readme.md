@@ -9,22 +9,32 @@ Each run keeps one working file here. It holds the run's findings, with exact fi
 so they survive if the session is **compacted** — older parts of a long session summarised to save
 space, which can lose exact figures and sources.
 
-It is not a log. Nothing reads it except the run that wrote it, and the user reviewing that run
-afterwards.
+It is not a log. Only the run that wrote it reads its contents, along with the user reviewing that
+run afterwards. Another run may check whether the file exists, to see whether that run happened.
 
-## Naming
+## Where each run's file goes
 
-`<YYYY-MM-DD>_<run name>.md`, using the Shanghai date. Each program states its own run name. For
+Each kind of run has its own folder, named after the run:
+
+`<run name>/<YYYY-MM-DD>.md`, inside `run notes`, using the Shanghai date.
+
+Every program states its run name in a `Run name:` line under its title. If a program can run
+several times a day on different subjects, it also states a detail to add after the date. For
 example:
 
-* `2026-10-15_morning.md` — `morning_research.md`, continued by `morning_analysis.md` in the same
-  session;
-* `2026-10-15_profile_688776.md` — `new_stock_profile.md`, one file per stock.
+* `morning/2026-10-15.md` — `morning_research.md` creates it, and `morning_analysis.md` continues it
+  in the same session;
+* `profile/2026-10-15_688776.md` — `new_stock_profile.md`, one file per stock.
+
+A program whose `Run name:` line says it **continues** a run never creates a file. It opens the file
+the earlier program created. If that file is missing, say so in the report.
 
 ## Rules for every run
 
-* **Create the file at the start of the run.** If it already exists (a rerun), add a
-  `# Rerun <HH:MM>` heading and continue below it. Never overwrite it.
+* **Create the file at the start of the run**, unless your program continues a run. Check first
+  whether it already exists. If it does (a rerun), add a `# Rerun <HH:MM>` heading and continue below
+  it. Never overwrite it. The run's folder does not need creating separately: writing the file
+  creates it.
 * **At the end of each phase, append that phase's findings**, each with its source name, date, and
   link.
 * **Copy figures exactly** as the source states them. Do not round or paraphrase.
@@ -38,7 +48,7 @@ example:
 
 ## What each program adds
 
-Each program states its own run name, the sections it writes beyond these rules, and whether it
+Each program states its run name, the sections it writes beyond these rules, and whether it
 holds back file writes until a later phase. For example, `morning_research.md` notes *write
 candidates* in Phases 1–4 and writes nothing else until Phase 5.
 

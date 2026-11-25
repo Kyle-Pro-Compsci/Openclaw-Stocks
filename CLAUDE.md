@@ -11,10 +11,10 @@ Nothing executes from this checkout — it is the authoring copy. **Deployment i
 OpenClaw workstation**, where the repo root sits at `~/.openclaw/`. See *Deployment* below,
 including the caveat that the agent writes to git-tracked files.
 
-`.gitignore` allows only `workspace/`, `workspace-researcher/`, `shared_files/`, and
-`.clinerules.md` — the live root also holds `reference/` (the OpenClaw doc mirror), `openclaw.json`,
-and credentials, which must never be committed. That is why those files are not visible here: do not
-assume runtime behavior that can only be confirmed in them — see *Unverified* below.
+`.gitignore` allows only `workspace/`, `workspace-researcher/`, `shared_files/`, and a few named
+maintainer files — the live root also holds `openclaw.json` and credentials, which must never be
+committed. Those files are not visible here, so do not assume how the live install behaves — see
+*OpenClaw behavior* below.
 
 ## The two agents
 
@@ -67,6 +67,10 @@ Keeping these separate is a core design goal. Never merge them.
   here, never into the priorities file. Read every morning; weighted by recency and by the market
   phase each lesson was learned in. Its header documents its own format — there is no separate
   readme, because the read-weighting rules must travel with the content.
+- **`market_notebook.md`** — the agent's own hypotheses about how the market behaves. Changed only by
+  `weekly_reflection.md`. Its header documents its own format.
+- **`market_background.md`** — published findings, compiled for the user. Read-only for the agent, and
+  kept apart from the notebook so that borrowed ideas are never counted as the agent's own evidence.
 - **`logs/weekly_reflections.jsonl`** — raw agent reflection output. Lessons graduate from here
   into `learned_research_lessons.md`; raw reflections never get dumped into the playbook or
   `AGENTS.md`.
@@ -80,8 +84,10 @@ Keeping these separate is a core design goal. Never merge them.
 | Daily morning research execution order | `workspace-researcher/programs/morning_research.md` |
 | Daily morning view, predictions, and report | `workspace-researcher/programs/morning_analysis.md` |
 | Weekly baseline research run (outline only) | `workspace-researcher/programs/weekly_research.md` |
-| End-of-day outcome review | `workspace-researcher/programs/daily_reflection.md` |
+| After-close figures, prediction scoring, notable days | `workspace-researcher/programs/post_close_results.md` |
+| Trading days | `shared_files/market_calendar.json` (the user fills in each year) |
 | Weekly self-improvement / lesson curation | `workspace-researcher/programs/weekly_reflection.md` |
+| Researching one stock and writing its full profile | `workspace-researcher/programs/new_stock_profile.md` |
 | Source quality and credibility | `shared_files/source_guide.md` |
 | JSONL log schemas | `shared_files/logs/logs_readme.md` |
 | Run notes files (naming, how to keep one) | `shared_files/runs/runs_readme.md` |
@@ -90,7 +96,10 @@ Keeping these separate is a core design goal. Never merge them.
 | Stock profile rules | `shared_files/stock_profiles/stock_profiles_readme.md` |
 | Human priorities | `shared_files/user_research_priorities.md` |
 | Agent lessons | `shared_files/learned_research_lessons.md` |
+| Agent hypotheses about the market | `shared_files/market_notebook.md` |
+| Published background on what moves markets | `shared_files/market_background.md` |
 | Design scratchpad (non-runtime) | `workspace-researcher/research_design.md` |
+| Facts about the live OpenClaw install (non-runtime) | `OPENCLAW_ENVIRONMENT.md` |
 
 `workspace-researcher/_examples/` holds AI-generated drafts kept for reference only. They are
 **not** in the agent's read path and must not be cited as rules.
@@ -131,6 +140,11 @@ cannot.
 | `RC-PLAYBOOK-K7X2` | `workspace-researcher/research_playbook.md` | bottom |
 | `RC-MORNING-N4T7` | `workspace-researcher/programs/morning_research.md` | bottom |
 | `RC-ANALYSIS-V7H2` | `workspace-researcher/programs/morning_analysis.md` | bottom |
+| `RC-NEWSTOCK-G2W8` | `workspace-researcher/programs/new_stock_profile.md` | bottom |
+| `RC-POSTCLOSE-J5S8` | `workspace-researcher/programs/post_close_results.md` | bottom |
+| `RC-WEEKREF-B6T4` | `workspace-researcher/programs/weekly_reflection.md` | bottom |
+| `RC-NOTEBOOK-Q8M1` | `shared_files/market_notebook.md` | end of protected header |
+| `RC-BACKGRND-L3F6` | `shared_files/market_background.md` | bottom |
 | `RC-SOURCE-M4Q9` | `shared_files/source_guide.md` | bottom |
 | `RC-LOGS-H9V4` | `shared_files/logs/logs_readme.md` | bottom |
 | `RC-TRACKED-Z3D7` | `shared_files/tracked_stocks/tracked_stocks_readme.md` | bottom |
@@ -175,6 +189,47 @@ remove the *Read-check tokens* section from `research_playbook.md` and this sect
   lead until source name, date, and link are identified.
 - **Stock-specific detail never enters `sectors.md`.** A stock's role within its sector belongs in
   that stock's profile.
+- **Update `HANDOVER.md` only when the user asks.** Keeping it current after every change wastes
+  time. Decisions and open questions go in `research_design.md` as usual.
+
+## Program file format
+
+Every file in `workspace-researcher/programs/` uses the same layout, in this order, so the agent
+always knows where to look and a maintainer can check a program at a glance.
+
+| Part | What it holds | Required |
+|---|---|---|
+| `# Title` | The program's name | Always |
+| `Run name:` line | Directly under the title. Names the run's folder inside `shared_files/runs/` | Always |
+| `## Purpose` | What the run does, when it runs, and its input | Always |
+| `## Scope` | What this program does not do, and which program does instead | Always |
+| `## Where the rules live` | Pointers to the playbook and readmes. No rules copied here | Always |
+| `## Run notes` | Only what this program adds to `runs_readme.md`: its file name, extra sections, and whether writes are held back | If it keeps notes |
+| `## Phase 0: …`, `## Phase 1: …` | The steps, in order. Order of work only: methods stay in the playbook, file rules in the readmes | Always |
+| Write phase, then report phase | The last two phases. What gets written, then what gets reported and where | If it writes or reports |
+| `READ-CHECK` token | The last line, while tokens are in use | Always |
+
+**One main path.** A program runs the same steps every time. Avoid modes that change what later
+phases do ("on a rerun, skip Phase 2"): deep in a long session the model loses track of which mode it
+is in. Handle an unusual case in one of three ways instead:
+
+- **Stop early.** One check near the start, such as "already recorded: stop".
+- **Leave it for the next run**, with a rule in the data that makes this safe. For example, every
+  prediction is settled within one session of its `check_date`.
+- **Decide it outside the model.** A script works out the facts and passes them in (Item 22 in
+  `research_design.md`).
+
+Make the writes safe to repeat, so a run that stops partway can simply be run again: check before
+each write, and write last whatever marks the run as done.
+
+**Run names.** Lower case, with underscores. A program states its name on one line, for example
+`Run name: profile`. Two programs may share a name only when they are one run, and the second says
+so: `Run name: morning (continues the file `morning_research.md` created)`. The agent never chooses
+a run name, so this is checked when a program is written: before adding a program, search
+`programs/` for `Run name:` and make sure the new name is not already used.
+
+The existing programs do not all match this yet. Align them during the clarity rewrite (Item 15 in
+`research_design.md`).
 
 ## Current status
 
@@ -182,12 +237,15 @@ Scaffolded, not yet run. The immediate goal is the first end-to-end morning rese
 
 - **Working toward first run:** `programs/morning_research.md` + `programs/morning_analysis.md` —
   the pre-open pair. Research gathers, analysis concludes; one cron runs both in sequence.
-- **Written, not yet exercised:** `programs/weekly_reflection.md` (weekly review + the lesson
-  curation rules for `learned_research_lessons.md`)
+- **Written, not yet exercised:** `programs/weekly_reflection.md` (weekend review, the market notebook,
+  and lesson curation), `programs/new_stock_profile.md` (researches
+  one stock and writes its full profile), and `programs/post_close_results.md` (after-close figures
+  and prediction scoring)
 - **Outline only:** `programs/weekly_research.md` (weekly baseline run — marked WIP, has open
   questions about where the baseline is stored)
-- **Stubbed:** `programs/daily_reflection.md` (4-line purpose note)
-- **Empty by design:** all four `logs/*.jsonl` (append-only, nothing logged yet)
+- **Empty by design:** all six `logs/*.jsonl` (append-only, nothing logged yet)
+- **Needs user input:** `market_calendar.json` has no years yet. Until it does, every weekday is
+  treated as a trading day.
 - **Needs user input:** `tracked_stocks.json` is valid but empty `{}` — no watchlist chosen yet.
   Until it has entries, the morning run's stock phases are no-ops and only the macro/sector half
   does work.
@@ -222,8 +280,8 @@ auction. Leave enough margin that a slow search does not push the report past th
 
 Deployment is a `git pull` on the OpenClaw workstation, where this repo's root sits at
 `~/.openclaw/`. That is also why `.gitignore` excludes everything except `workspace/`,
-`workspace-researcher/`, `shared_files/`, and `.clinerules.md` — the live root holds
-`reference/`, `openclaw.json`, and credentials that must never be committed.
+`workspace-researcher/`, `shared_files/`, and a few named maintainer files — the live root holds
+`openclaw.json` and credentials that must never be committed.
 
 ### ⚠ The agent writes to git-tracked files
 
@@ -254,9 +312,13 @@ Consequences to watch for:
 4. **Add stocks** to `tracked_stocks.json`, which is `{}` today. Until it has entries the stock
    phases do nothing and only the macro/sector half of the run does work. Schema is in
    `tracked_stocks_readme.md`.
-5. **Run manually once** with the cron prompt above, and check:
+5. **Build the profiles.** Run `new_stock_profile.md` once per stock, each in its own session if
+   possible. Supervised and untimed, so that the first morning run is a normal day.
+6. **Run manually once** with the cron prompt above, and check:
    - every `paths.json` key resolved, and nothing was read that no phase called for;
-   - appended JSONL validates against `logs_readme.md`;
+   - appended JSONL validates against `logs_readme.md`, and earlier lines are still there (OpenClaw
+     has no append action — see Item 18 in `research_design.md`);
+   - the run's file is at `runs/morning/<date>.md`, and the folder was created without help;
    - any new `sectors.md` entry matches the readme's format, with no stock-specific detail in it;
    - the report separates facts / interpretation / prediction / uncertainty, and actually commits to
      a view rather than only describing;
@@ -265,37 +327,57 @@ Consequences to watch for:
    - today's `run notes` file exists, has a section per phase with exact figures and sources, and
      its write candidates match what actually got written;
    - both reports arrived, and whether the session was compacted.
-6. **Then** create the cron job, once the agent name/id below is known.
+7. **Run `post_close_results.md` manually** after that day's close, and check that it scored this
+   morning's predictions and wrote one `market closes` entry.
+8. **Then** create the cron jobs. The agent id is `researcher`; a working command shape is in
+   `OPENCLAW_ENVIRONMENT.md` §9.
 
-## Unverified OpenClaw behavior
+## OpenClaw behavior
 
-Not confirmable without the doc mirror or the live install. Do not assume:
+**[OPENCLAW_ENVIRONMENT.md](OPENCLAW_ENVIRONMENT.md) holds the facts about the live install**,
+checked on the workstation on 2026-11-04 from its config, its installed docs, and its compiled code.
+Read it before assuming any runtime behavior. Do not copy its facts here.
 
-- Whether `standing_orders.md`-style files are auto-injected each session (the archived file
-  claimed it; constraints were moved into `AGENTS.md` so nothing depends on the claim).
-- The researcher agent's configured name/id, needed to target a cron job.
-- **What file-read primitives the agent has** — whether it can read part of a file (offset/limit),
-  run shell commands (`tail -n 20`), or only read whole files. Load-bearing: every append-only log
-  grows forever, and `morning_research.md` Phase 0 reads "recent" entries from several of them every
-  single day. If whole-file reads are the only primitive, the daily run's cost grows without bound.
-  Current approach is deliberately simple — one uncapped file per log, with an instruction to weight
-  recent entries — which addresses *attention* but not *context cost*. Revisit once a log actually
-  gets long; options are rotation or time-partitioned files (`daily_market_notes_2026-09.jsonl`).
-- Whether a cron run counts as a "main session" and therefore receives `MEMORY.md`. Assumed **no**
-  — which is why research lessons live in `shared_files/learned_research_lessons.md` (reachable
-  from any session) rather than in `MEMORY.md` (main sessions only). If this assumption is wrong,
-  the split is still correct, but the reasoning behind it changes. Verify before relying on it.
-- Cron syntax, delivery target, and whether a cron run gets a fresh session.
-- Whether the runtime expands `~` on Windows.
-- **Whether a cron run can send a message mid-run.** The two-report design needs the research report
-  sent to Feishu halfway through. A cron job may deliver only its final output; mid-run sending
-  needs a messaging tool usable inside a cron session.
-- **Compaction settings on the workstation** (`openclaw.json`). Per docs.openclaw.ai (checked
-  2026-10-15): auto-compaction is on by default and summarises older turns near the context limit;
-  pruning of old tool results is off by default for non-Anthropic providers. Still to check: the
-  configured context window, the compaction reserve, whether a **memory flush** before compaction
-  is enabled (it could write research findings into memory files — an unplanned write location),
-  and whether the fetch tool caps page size (the cheapest way to keep a run under the threshold).
-- **Whether skills can run scripts here** — needed for a market-data skill. Requires `exec` enabled
-  for the researcher, and Python plus the data library installed (inside the sandbox if sandboxed).
-  See `research_design.md` → Open Review Item 13.
+Keep these in mind when using it:
+
+- **It is out of date.** It describes version `2026.5.22`. The user has since updated the workstation to
+  the current version, and will update again before the first run (2026-11-24). So treat its
+  version-specific facts as needing a recheck, and prefer docs.openclaw.ai or the docs shipped with
+  the install, at `~/AppData/Roaming/npm/node_modules/openclaw/docs/` on the workstation. Known
+  differences: the `AGENTS.md` limit was 12,000 characters and is now documented as 20,000, and the
+  `web_fetch` cap was 50,000 and is now documented as 20,000.
+- **Keep `AGENTS.md` under 12,000 characters anyway**, until the new limit has been checked on the
+  workstation. Above the limit, OpenClaw keeps the start and end of the file and replaces the middle
+  with an automatic digest on every run, so rules go missing with no warning. Count characters, not
+  bytes, after any edit.
+- **There is no append action.** `write` replaces a whole file. See Item 18 in `research_design.md`.
+
+Workstation setup still to do is listed in Item 20 of `research_design.md`.
+
+### Still unverified
+
+Each needs a live test on the workstation:
+
+- Whether `write` creates missing folders in the installed version. The source of the underlying tool says it
+  does; the run folders rely on it. If the install's `write` does not, the first write to a new
+  folder fails.
+- One real read through a `~/.openclaw/...` path. The code expands `~` correctly, but that is not a
+  test.
+- Whether the researcher's own Feishu bot can deliver to the group. So far the researcher has only
+  been reached through the main bot.
+- Whether the `message` tool reaches the Feishu group from a cron run, once it is enabled. The docs
+  confirm the mechanism.
+- Which shell `exec` uses on the workstation (PowerShell 7 or 5.1).
+- What compaction does with a long run. An earlier review read that its summariser takes about 40,000
+  tokens of input, and could not tell whether it splits longer input or cuts it off. Check the
+  installed docs. Until then, `run notes` is the protection.
+- Whether a cron run receives `MEMORY.md`. The docs say main private sessions only, and the design
+  assumes no — which is why research lessons live in `shared_files/learned_research_lessons.md`. No
+  live test yet, but nothing depends on the answer.
+
+### Log growth
+
+Every append-only log grows forever, and `morning_research.md` Phase 0 reads recent entries from
+several of them every day. `read` is paged from the top of the file, with no "last N lines" option,
+so the plan is to fetch recent entries through `exec` (see Item 18). Rotation or time-partitioned
+files (`daily_market_notes_2026-09.jsonl`) can wait until a log actually gets long.

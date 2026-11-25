@@ -1,5 +1,7 @@
 # New Stock Profile
 
+Run name: profile
+
 ## Purpose
 
 Research **one stock** and write its full profile. The input is a stock name or code.
@@ -39,7 +41,7 @@ Read each readme before writing to its file (see `AGENTS.md`).
 ## Run notes
 
 Keep a `run notes` file following `runs readme`. This run's file is
-`<YYYY-MM-DD>_profile_<bare code>.md`.
+`profile/<YYYY-MM-DD>_<bare code>.md`.
 
 Research in Phases 1–3 and record the findings in `run notes`. Write the stock's files only in
 Phase 4, once the research is finished.

@@ -1,6 +1,6 @@
 # Handover — Claude Code maintenance session
 
-Last updated 2026-11-02, for whoever picks up this repo next (a new Claude Code session, possibly on
+Last updated 2026-11-06, for whoever picks up this repo next (a new Claude Code session, possibly on
 a different workstation). This is a maintainer document: it is **not** a runtime instruction file
 for the OpenClaw agents. Read `CLAUDE.md` first for the architecture; this file covers where the
 work stands and how the user likes to work.
@@ -11,7 +11,8 @@ work stands and how the user likes to work.
 2. Read this file in full — especially **Exactly where we stopped** below.
 3. Read `workspace-researcher/research_design.md` → **Considered features** and **Open Review
    Items** — the running list of decisions and deferred questions, with dates.
-4. Check `git status` / `git log` — the user may have committed since this was written.
+4. Read `OPENCLAW_ENVIRONMENT.md` — what the live install actually is, checked on the workstation.
+5. Check `git status` / `git log` — the user may have committed since this was written.
 
 ## How the user likes to work
 
@@ -35,40 +36,66 @@ they are copied here. Re-save them as memory on the new machine if you can.
   the full context (goals, files, OpenClaw facts) to critique a design and trace a hypothetical run.
 - Commit only when asked; leave pushing to the user.
 
-## Exactly where we stopped (2026-11-02)
+## Exactly where we stopped (2026-11-05)
 
-The user is **reviewing two new files**:
+**Stage 1 is finished, uncommitted, and with the user to review:**
 
-- `shared_files/runs/runs_readme.md` — the general rules for keeping a `run notes` file (naming
-  `<YYYY-MM-DD>_<run name>.md`, create at start, rerun heading, append per phase with sources, copy
-  figures exactly, file wins over memory, `Next: Phase N`, read-checks). Moved out of
-  `morning_research.md` → *The run notes file*, which now points to the readme and keeps only its own
-  rules (write candidates in Phases 1–4; nothing else written before Phase 5). Logic unchanged.
-  Already wired in: `paths.json` key `runs readme`, `CLAUDE.md` file map, token `RC-RUNS-D6K3`.
-- `workspace-researcher/programs/new_stock_profile.md` — **draft**. Researches one stock (name or
-  code) and writes its full profile. Phase 0 identify the stock and check `tracked stocks` and the
-  profile folder (an existing profile gets its gaps filled, never rebuilt); Phases 1–3 research
-  into `run notes` (company and sector, financials, trading behaviour and events); Phase 4 writes
-  everything at once (adds the stock to `tracked stocks` as `active` unless told otherwise, the
-  profile files, the sector entry); Phase 5 reports where the request came from. Token
-  `RC-NEWSTOCK-G2W8` is in the file but **not yet in the `CLAUDE.md` registry**.
+- **Run folders.** `run notes` files now live at `runs/<run name>/<YYYY-MM-DD>.md`
+  (`runs_readme.md`). Every program has a `Run name:` line under its title; `morning_analysis.md`
+  says it continues `morning_research.md`'s file. No `.gitkeep`: writing a file creates its folder
+  (still to confirm on the workstation).
+- **`new_stock_profile.md` is approved and wired in:** `AGENTS.md`, `morning_research.md` Phase 4
+  step 2, and the `CLAUDE.md` file map, token registry, and first-run checklist.
+- **`AGENTS.md` trimmed to about 11,400 characters.** The installed limit is 12,000, and above it the
+  middle of the file is replaced by a digest. Only unused template text was removed: *First Run*,
+  the heartbeat-vs-cron lists, *Make It Yours*, and *Related*.
+- **`CLAUDE.md`:** new *Program file format* section (the agreed layout for all programs). The
+  *Unverified* section is now *OpenClaw behavior*, which points to `OPENCLAW_ENVIRONMENT.md` and
+  lists only what still needs a live test.
+- **`research_design.md`:** new Item 18 (no append action), Item 19 (safety protocols), and Item 20
+  (workstation setup).
 
-**Waiting on the user's answers:**
+**Next (user, 2026-11-06):** settle the baseline before drafting any skill, starting with Item 12
+(run schedule) and Item 9 (log schema gaps).
 
-- **A.** Approve the `new_stock_profile.md` draft. Once approved, wire it in: `AGENTS.md` → *Where
-  to Look*; `morning_research.md` Phase 4 step 2 (still says "flag it for a dedicated baseline run" —
-  should point to `new_stock_profile.md`); `CLAUDE.md` file map and token registry; `CLAUDE.md`
-  first-run checklist (run it per stock before the first morning run).
-- **B.** Trading history: allow seeding from sourced news (notable days reported in the press),
-  marked as partial? Or wait for Item 13 (market-data skill)? The readme currently allows seeding
-  only when price history is "genuinely retrievable", and the draft follows that.
-- **C.** Is Item 17 (no running record of the market's overall state) next? Recommended as a
-  must-have before the first run.
+**Waiting on the user:** the four questions on Item 19 (safety protocols): does the OpenClaw account
+have admin rights, can that machine reach the whole internet, can it push to GitHub, and does the
+Feishu group contain only people trusted to instruct the agent.
 
-**Uncommitted:** everything since commit `3e16152` (R6, R7, runs readme, the draft, design notes).
-Not committed or pushed.
+## Two machines
 
-## Decisions since the last handover (2026-10-27 → 11-02)
+Claude Code runs on the user's **home PC**. OpenClaw runs on a separate **OpenClaw workstation** that
+this session cannot reach, so everything known about that machine comes from
+`OPENCLAW_ENVIRONMENT.md`. Name the machine every time.
+
+**Python:** the home PC has none. Before writing the append skill or any other Python skill, stop and
+ask the user to install it, so the code can really be tested (user, 2026-11-06). Match the OpenClaw
+workstation's version, 3.14.
+
+## Decisions on 2026-11-06
+
+- **Update OpenClaw: yes.** It needs more than one command; see Item 20 (workstation setup), step 1.
+- **Baseline before skills:** Item 12 (run schedule) and Item 9 (log schema gaps) come first.
+- **Simplified Chinese is the final output language.** English for testing. Recorded in
+  `research_design.md` → *Considered features*, to explore later.
+
+## Decisions on 2026-11-03 → 11-05
+
+- **Keep `morning_research.md` and `morning_analysis.md` as two files.** Most of the hand-off exists
+  because of compaction and the two reports, not the split, so merging would save little.
+- **No new "module" layer.** Reusable methods go in `research_playbook.md`; reusable whole tasks are
+  their own program. Extractions happen during Stage 4 of the order below. The strongest case is
+  *Forming calls* and *Prediction or view*, which the midday run will need and which overlap
+  the playbook's *Taking a stance*.
+- **Run names are a field in each program**, not a table. The duplicate check is a maintainer rule,
+  at the time a program is written (`CLAUDE.md` → *Program file format*).
+- **Trading history seeding waits for Item 13 (market-data skill).** No seeding from press reports.
+- **Rewrites happen before the first run.** The user does not want to sort a rewrite's problems from
+  a run's problems. This reverses an earlier suggestion to do Item 15 (full clarity rewrite) after it.
+- **Memory flush stays on.** Extra files in `workspace-researcher/memory/` are fine.
+- **Append by a small skill** (Item 18), if it works out.
+
+## Decisions 2026-10-27 → 11-02
 
 - **R6 (two reports vs. `AGENTS.md`) — done.** `AGENTS.md` describes both reports; the "don't paste
   full reports" rule now applies to chat answers only; program-requested Feishu reports need no
@@ -108,38 +135,73 @@ Not committed or pushed.
 | R1 | Every call would land in `prediction log` | **Done** — the hybrid *Prediction or view* rule (Item 16) |
 | R2 | "Prior positions" read after research overwrote them | **Done** — research records before-update views in `run notes` |
 | R3 | Quiet-stock reads lacked data | **Done** — `tracking` tiers; every active stock is researched daily |
-| R4 | Wording assumed the market had already traded | **Done** — "up to the start of today's session" rule; Asian opens moved to analysis |
+| R4 | Wording assumed the market had already traded | **Mostly done** — "up to the start of today's session" rule; Asian opens moved to analysis. Still open: `morning_research.md` Phase 5 says to record "today's move" in `recent_activity`, before the market has traded. Fix with Item 10 (when `trading_history.jsonl` is written) |
 | R5 | Compaction can erase the program's own steps and read-check tokens | **Done** — re-read each phase's section; tokens written to `run notes` |
 | R6 | Two reports conflict with `AGENTS.md`; mid-run sending unverified | **Done** (2026-10-27) — see above |
-| R7 | First run stalls on empty files (`TODO` sectors, no profiles) | **Done** (2026-10-30) — gradual gap-filling, plus `new_stock_profile.md` (draft) |
-| R8 | Analysis rules contradict on re-opening files | Largely solved by R3 — confirm |
-| R9 | Item 9 (log timezone/IDs) must be fixed before the first run; nothing writes `market outcomes` yet | Pending — proposed: do Item 9 next; minimal post-close scorer early in the timing work |
-| R10 | Unverified whether "append" exists as a tool action | Pending — add to `CLAUDE.md` first-run checklist |
+| R7 | First run stalls on empty files (`TODO` sectors, no profiles) | **Done** (2026-10-30) — gradual gap-filling, plus `new_stock_profile.md` |
+| R8 | Analysis rules contradict on re-opening files | **Mostly done** — Phase 0 now reads the profiles. Still open: Phase 1 says to work only from two `run notes` sections, which do not hold key levels. One sentence to fix |
+| R9 | Item 9 (log timezone/IDs) must be fixed before the first run; nothing writes `market outcomes` yet | Pending, both halves — `daily_reflection.md` is still a stub. See the *Not yet in the order* list |
+| R10 | Unverified whether "append" exists as a tool action | **Answered: it does not.** Solution is Item 18 (no append action); on the first-run checklist |
 | R11 | Stale reference in `morning_analysis.md` → *Where the rules live*: "(Phase 3)" should be "(Phase 5)" | Pending, trivial |
 | R12 | Research Phase 0 asks questions answered by files it doesn't read yet | Pending — move them to Phases 2 and 3 |
 | R13 | A sector's first sighting is usually dropped, so "comes up twice" never triggers | Pending — `candidate sector:` prefix, exempt from dropping |
 | R14 | Nothing triggers sectors-readme route 2 (watchlist sectors); watchlist sector names don't match `sectors.md` names | Partly addressed — `new_stock_profile.md` Phase 1 creates the stock's sector entry, matching names by meaning. Name mismatch itself still open |
 | R15 | Label vocabularies are copied into research Phase 2 and have drifted (`unsure`) | Pending — keep the lists only in the readme |
 
+### Not yet in the order below (audit, 2026-11-06)
+
+The user asked what had been left behind. Each of these is open in the current files, but no step
+below covers it. Place them when Item 12 (run schedule) is settled.
+
+- **No post-close program.** The morning programs rely on it for `market outcomes`, `recent_activity`,
+  `open_question` flags, and a record of yesterday's close.
+- **Item 10 (when `trading_history.jsonl` is written)** — decided, but not applied to the programs.
+- **Item 13 (market data skill)** — is it needed before the first run, or can web search carry it?
+- **Item 1 (readme-before-write audit)**.
+- **Item 3 (stock profile staleness)** — mostly answered; check the morning run acts on it, then close.
+- **Item 4 (sector and stock methodology review)**.
+- **Item 5 (analysis writing back to sector entries)**.
+- **Item 16's knock-on** — *Taking a stance* in the playbook still asks every stance for a confidence.
+- **`weekly_research.md` open questions** — where the baseline is stored; decide with Item 17 (no
+  running record of the market's overall state).
+- **Context on a heavy news day.** The 15 October review put a heavy day close to the context limit.
+  Item 20 (workstation setup) covers the `web_fetch` cap, but nobody has checked the total since the
+  programs changed. Session pruning is off. Check during Item 2 (walkthrough of a whole run).
+
+`claudetodo.txt` was checked as well: its questions on the morning programs and on
+`stock_profiles_readme.md` have been handled. What remains is reviewing both JSON templates after a
+real run or two.
+
 ### Suggested order from here
 
-1. Finish the review above (A, B, C), then wire in `new_stock_profile.md`.
-2. Item 17 (market state) if the user agrees.
-3. Finish R8–R15 with the user.
-4. **Item 9** (log timestamps vs. the Shanghai trading day, ID scheme, outcome verdict) — before
-   the first run, since the logs are append-only.
-5. **Item 12** (run schedule) — the post-close run first, since the morning run depends on it.
-6. **Item 14** (free-form thinking step) — decisions already made, needs writing into programs.
-7. Item 8 (drift cleanup) and Item 15 (full clarity rewrite), including a full review of
-   `workspace-researcher/AGENTS.md`.
-8. First run: user fills `tracked_stocks.json` (10+ stocks), runs `new_stock_profile.md` per stock
+The rule: settle the shape of the data before the steps that use it.
+
+1. **Stage 1** — done, see *Exactly where we stopped*.
+2. **Item 12 (run schedule), skeleton only** — which runs exist and which task goes in which run. A
+   decision table, not new programs. Also decide whether the post-close program must be written
+   before the first run or only designed.
+3. **Data shapes:**
+   - Item 17 (no running record of the market's overall state);
+   - Item 9 (log schema: Shanghai trading date, IDs, outcome verdict), with Item 18 (the append
+     skill), so the script can check the final schema;
+   - R13, R14, R15 (sector naming and labels).
+4. **The morning programs:** the moves from Item 12, market-state wiring, R8, R11, R12, Item 14
+   (free-form thinking step), and the repo changes listed in Item 20 (workstation setup).
+5. **Consistency:** Item 8 (drift cleanup), the full `AGENTS.md` review (stay under 12,000
+   characters), and moving reusable methods into the playbook.
+6. **Item 15** (full clarity rewrite).
+7. **Item 2** (independent walkthrough of a whole run).
+8. **First run:** user fills `tracked_stocks.json` (10+ stocks), runs `new_stock_profile.md` per stock
    (supervised, untimed), then the first morning run, timed (08:00 start, report due by 09:00).
+
+**In parallel, on the OpenClaw workstation:** Item 20 (workstation setup) and Item 19 (safety
+protocols). All of it must be done before step 8. The OpenClaw update comes first.
 
 ## Facts established
 
-- **OpenClaw** (docs.openclaw.ai): skills are `SKILL.md` instructions plus optional scripts run via
-  the `exec` tool. Auto-compaction is on by default; pruning of old tool results is off for
-  non-Anthropic providers. Details and what is still unverified are in `CLAUDE.md` → *Unverified*.
+- **OpenClaw:** facts about the live install are in `OPENCLAW_ENVIRONMENT.md`, and what is still
+  unverified is in `CLAUDE.md` → *OpenClaw behavior*. Skills are `SKILL.md` instructions plus optional
+  scripts run via the `exec` tool.
 - **Model:** the user plans to use Moonshot Kimi (K2.6 has a ~256K context window). Pricing is
   low enough that results matter more than cost, but write efficiently.
 - **Market timing (Shanghai):** KOSPI and Nikkei open 08:00; A-shares auction 09:15, open 09:30;

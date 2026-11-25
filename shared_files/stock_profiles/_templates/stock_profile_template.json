@@ -23,7 +23,7 @@
     "main_drivers": [],
     "sensitive_to": [],
     "not_sensitive_to": [],
-    "_note": "Causal drivers - policy, orders, theme, commodity. What makes this stock move at all. Start each claim with [research] or [observed: <history entry dates>] - see 'Checking what moves the stock' in stock_profiles_readme.md."
+    "_note": "Causal drivers - policy, orders, theme, commodity. What makes this stock move at all. Start each claim with [research], [hunch: <date>], or [observed: <history entry dates>] - see 'Checking what moves the stock' in stock_profiles_readme.md."
   },
 
   "real_or_proxy": {
@@ -56,7 +56,7 @@
   "news_filter": {
     "matters": [],
     "ignore_unless_confirmed": [],
-    "_note": "Which information is worth reacting to. The daily noise filter. Start each claim with [research] or [observed: <history entry dates>], as in why_it_moves."
+    "_note": "Which information is worth reacting to. The daily noise filter. Start each claim with [research], [hunch: <date>], or [observed: <history entry dates>], as in why_it_moves."
   },
 
   "current_narrative": {
@@ -81,7 +81,7 @@
   },
 
   "recent_activity": [],
-  "_recent_activity_note": "The last 2-3 notable trading days, one object each: { date, move, cause, follow_through }. Replace the oldest when a new one arrives - this is a short window, not a record. follow_through is 'pending' until it is visible. The full record is trading_history.jsonl.",
+  "_recent_activity_note": "The last 2-3 notable trading days, one object each: { date, move, cause, cause_basis, follow_through }. cause_basis is sourced | sector | inferred | unknown, as in trading_history.jsonl. Replace the oldest when a new one arrives - this is a short window, not a record. follow_through is 'pending' until it is visible. The full record is trading_history.jsonl.",
 
   "stock_specific_refresh_triggers": [],
   "_refresh_note": "EXCEPTIONS ONLY - triggers unique to this stock, e.g. 'reacts to 光伏 tariff news'. Standard triggers (new report, guidance, rerating, risk events) apply to every stock and live in stock_profiles_readme.md. Do not copy them here.",

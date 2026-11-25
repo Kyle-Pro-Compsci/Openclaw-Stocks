@@ -1,5 +1,7 @@
 # Morning Research Run
 
+Run name: morning
+
 ## Purpose
 The daily morning run collects important developments since the last run, detects what changed, and updates cached research only when needed. It runs pre-open, and hands its findings to `morning_analysis.md` for the directional view.
 
@@ -52,7 +54,7 @@ readme — read it before writing (see `AGENTS.md`). Research methodology is in
 ## The run notes file
 
 Keep a `run notes` file following `runs readme` — read it at the start of Phase 0. This run's file
-is `<YYYY-MM-DD>_morning.md`. `morning_analysis.md` continues the same file.
+is `morning/<YYYY-MM-DD>.md`. `morning_analysis.md` continues the same file.
 
 What this program adds to the readme's rules:
 
@@ -89,6 +91,10 @@ Then check recent log entries — enough to answer these, not exhaustively:
 * Are there unresolved `open_question` entries in recent `daily market notes` to pick up today?
 * Which sectors/themes are already marked hot, warming, cooling, or uncertain?
 * Which tracked stocks are `active`, and which `passive`?
+* How did the last session close? Read the latest entry in `market closes`, written by the
+  post-close run. If it has no entry for the last session, that run failed or was skipped: say so in
+  the handoff, and look up the last session's close yourself. (While the log is still empty, before
+  the first post-close run, just look it up.)
 
 Read recent entries only. These logs grow indefinitely and old entries are rarely relevant today.
 
@@ -189,8 +195,9 @@ Each stock's `tracking` value decides how it is handled (see `tracked stocks rea
 
 * `active` — always selected, and always gets the announcement check below.
 * `passive` — selected only if it matches one of criteria 2–6 below. Check each passive stock's
-  previous session for an unusual move or volume: use the post-close run's `open_question` flags,
-  and if those are missing, a quick check where data allows. Anything unusual selects it
+  previous session for an unusual move or volume: use the post-close run's `open_question` flags
+  and the last session's entry in `market closes`, and if those are missing, a quick check where data
+  allows. Anything unusual selects it
   (criterion 3), and it gets a mention in both reports.
 * `off` — never selected.
 
@@ -226,16 +233,17 @@ Each stock's cache is three files in `shared_files/stock_profiles/<bare 6-digit 
 For each selected stock:
 
 1. Check whether the stock's folder exists.
-2. **If it does not**, this stock has never been researched. Creating a baseline is a research task
-   in its own right — do not attempt a full one mid-run. Note a write candidate for a new profile
-   built from what today's research established, with the gaps listed for
-   `sections_needing_refresh`; or flag it for a dedicated baseline run. Mark a thin profile clearly
-   as incomplete, so it is not later relied on as a full one.
+2. **If it does not**, this stock has never been researched. Building a full profile is a task in
+   its own right (`new_stock_profile.md`) — do not attempt one mid-run. Note a write candidate for a
+   thin profile built from what today's research established, with the gaps listed for
+   `sections_needing_refresh`, and say in the handoff that the stock needs a `new_stock_profile.md`
+   run. Mark a thin profile clearly as incomplete, so it is not later relied on as a full one.
 3. **If it does**, read `stock_profile.json` first. It is the cover page, and it is deliberately
    short. Its `recent_activity` lists the last few notable trading days, and its `financial_digest`
    carries the current valuation verdict and its date.
 4. **If its `sections_needing_refresh` lists anything** that today's research has already
-   established, note a write candidate to fill it and remove it from the list. This applies to
+   established, note a write candidate to fill it and remove it from the list. The exceptions are
+   `key_levels` and `recent_activity`, which only the post-close run writes. This applies to
    `stock_profile.json` only. Do not open the heavier files or search just to fill a gap — that is
    the weekly run's job.
 5. Use the profile to decide whether either heavier file is needed. Usually neither is.
@@ -286,19 +294,21 @@ stays forever.
    - Does it change a current view — sector heat, driver, move quality, a stock's narrative, news
      filter, financials, valuation, or how it trades?
    - Is it lasting enough for `sectors.md` or a profile, or only a daily observation?
+
+   Keep any `notebook:` note (see `logs readme`), even if it changes nothing today.
 5. **Write the rest.** Read each destination's readme first if you have not already this run.
    Update only the section that changed — never regenerate a file to tidy it. Destinations:
    - `daily market notes` — `kind: observation`. Set `open_question` when the note leaves a specific
      thread a later run could resolve.
    - `sectors` — including new entries, if they qualify under `sectors readme` → *Adding a new
      sector*.
-   - stock profiles — including new profiles, `recent_activity`, and the `financial_digest`.
+   - stock profiles — including new profiles, and the `financial_digest`.
    - `tracked stocks` — `upcoming_events`.
 6. **Record in `run notes`** what you wrote, and anything flagged but not written (for example, a
    needed refresh there was no time for).
 
-Do not write a `trading_history.jsonl` entry for today's move: `follow_through` cannot be known on
-the day itself. Record the day in the profile's `recent_activity` instead.
+Do not write `recent_activity`, `key_levels`, or `trading_history.jsonl`. Today has not traded yet,
+and `post_close_results.md` records notable days after the close.
 
 **Do not write to `prediction log`, and do not write `view` notes, in this program.** Both belong to
 `morning_analysis.md` — this run records what happened, not what will happen.

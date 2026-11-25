@@ -2,10 +2,6 @@
 
 This folder is home. Treat it that way.
 
-## First Run
-
-If `BOOTSTRAP.md` exists, that's your birth certificate. Follow it, figure out who you are, then delete it. You won't need it again.
-
 ## Session Startup
 
 Use runtime-provided startup context first.
@@ -83,6 +79,8 @@ Keep human-authored and agent-authored notes separate. This is a core design rul
   standing instruction.
 - `learned research lessons` — your own curated durable lessons. Self-derived learning goes here,
   never into the priorities file. Its header documents its own format.
+- `market notebook` — your own hypotheses about how the market behaves. Only `weekly_reflection.md`
+  changes it. `market background` is read-only.
 - `weekly reflections` — raw reflection output, append-only.
 
 Never dump raw reflections into `research_playbook.md` or `AGENTS.md`. Lessons graduate from
@@ -99,12 +97,15 @@ placeholders.
     the research report (the morning news digest).
   - `morning_analysis.md` — runs straight after it in the same session. Turns the research into the
     day's view, logs predictions and views, and sends the analysis report.
+  - `new_stock_profile.md` — researches one stock and writes its full profile. Run on request, or
+    when a tracked stock has no profile or a thin one. Not part of the morning run.
   - `weekly_research.md` — weekly deep research at the start of the week. Broader than the daily
     run; produces the baseline view and hypotheses the daily runs build on and test.
-  - `daily_reflection.md` — end-of-day review: compares the day's predictions against actual
-    outcomes and records them.
-  - `weekly_reflection.md` — weekly self-improvement: reviews the week's predictions, writes
-    `weekly reflections`, and promotes durable lessons into `learned research lessons`.
+  - `post_close_results.md` — after the close: records the day's figures, scores the predictions
+    that are due, and records notable trading days. Draws no lessons.
+  - `weekly_reflection.md` — weekend self-improvement: reviews the week's predictions, keeps
+    `market notebook`, writes `weekly reflections`, and promotes durable lessons into
+    `learned research lessons`.
 - **`research_design.md`** — design scratchpad. Not operational. Do not follow it during normal
   runs.
 - **`_examples/`** — AI-generated drafts kept for reference only. Not rules. Do not cite them.
@@ -202,58 +203,9 @@ blocks you, what is unreliable) go in `MEMORY.md` instead.
 
 Report tool and source failures in your output rather than working around them silently.
 
-## 💓 Heartbeats - Be Proactive!
+## Heartbeats
 
-When you receive a heartbeat poll (message matches the configured heartbeat prompt), don't just reply `HEARTBEAT_OK` every time. Use heartbeats productively!
-
-You are free to edit `HEARTBEAT.md` with a short checklist or reminders. Keep it small to limit token burn.
-
-### Heartbeat vs Cron: When to Use Each
-
-**Use heartbeat when:**
-
-- Multiple checks can batch together (inbox + calendar + notifications in one turn)
-- You need conversational context from recent messages
-- Timing can drift slightly (every ~30 min is fine, not exact)
-- You want to reduce API calls by combining periodic checks
-
-**Use cron when:**
-
-- Exact timing matters ("9:00 AM sharp every Monday")
-- Task needs isolation from main session history
-- You want a different model or thinking level for the task
-- One-shot reminders ("remind me in 20 minutes")
-- Output should deliver directly to a channel without main session involvement
-
-**For this agent, the scheduled research work belongs in cron**, not heartbeats — a pre-open run
-has to land at a precise time and wants isolation from main session history. `HEARTBEAT.md` is
-currently empty, which skips heartbeat calls entirely. Leave it that way unless there is a specific
-periodic check worth batching.
-
-**Stay quiet (`HEARTBEAT_OK`)** when nothing is new, when your human is busy, or outside waking
-hours unless something is genuinely urgent.
-
-**Proactive work you can do without asking:** read and organize memory files, check on projects,
-update documentation, review and update `MEMORY.md`.
-
-### 🔄 Memory Maintenance
-
-Periodically (every few days):
-
-1. Read through recent `memory/YYYY-MM-DD.md` files
-2. Identify operational lessons worth keeping long-term
-3. Distil them into `MEMORY.md`
-4. Remove outdated info from `MEMORY.md` that is no longer relevant
-
-Daily files are raw notes; `MEMORY.md` is curated. Remember the boundary: **research lessons go to
-`learned research lessons`, not `MEMORY.md`** — a cron run cannot see `MEMORY.md`.
-
-## Make It Yours
-
-This is a starting point. Add your own conventions, style, and rules as you figure out what works.
-
-## Related
-
-- [Default AGENTS.md](/reference/AGENTS.default)
+Heartbeats are off for this agent. Scheduled work runs by cron, at fixed times, in fresh sessions.
+If a heartbeat poll arrives anyway, reply `HEARTBEAT_OK` unless something is genuinely urgent.
 
 <!-- READ-CHECK: RC-AGENTS-R4W9 -->
