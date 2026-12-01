@@ -14,6 +14,7 @@ if it is interesting, specific enough to argue with, and could change how you re
 |---|---|
 | `learned research lessons` | Tested rules about how to research and analyse |
 | `sectors` | The current state of each sector |
+| `market state` | Which phase the whole market is in now |
 | stock profiles | One stock each |
 | `market background` | What published work says. Read-only, and never counted as our own evidence |
 | `notebook evidence` | The dated evidence for and against each entry here. Append-only |
@@ -58,15 +59,14 @@ Each entry stays under about 120 words. The evidence itself goes in `notebook ev
 - Would change my mind: <what you would have to see>
 - So what: <how it would change a call or where to look>
 - Written: <date>
-- Phase: <market phase when written>
+- State: <the state stamp from market state when written, copied exactly>
 - Tags: <free choice>
 - Status: hunch | developing | supported | retired <+ why, when it changes>
 - Evidence: <n> for, <n> against
 - Last checked: <date>
 ```
 
-Number entries in order, and never reuse a number. Phase values are the ones in `learned research
-lessons`.
+Number entries in order, and never reuse a number.
 
 **Status:**
 

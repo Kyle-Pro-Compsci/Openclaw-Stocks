@@ -278,9 +278,9 @@ Found during the 2026-09-25 handover review. Each is a small fix; do them in one
   refresh date; only the financial snapshot has `refresh_control.next_suggested_refresh`.
 - `research_playbook.md` → *Methodology* step 5 says to start from the latest weekly baseline. No
   baseline exists yet, and `morning_research.md` never mentions one.
-- `sectors_readme.md`: `move_quality` lists both `unclear` and `unsure`; *Bloat control* mentions a
-  "Recent changes" section that is not in the entry format; the optional *Review triggers* section
-  is not in the format template, although `sectors.md` includes it.
+- `sectors_readme.md`: the optional *Review triggers* section is not in the format template, although
+  `sectors.md` includes it. (The duplicate `unsure` label and the missing "Recent changes" section
+  were fixed on 2026-11-26.)
 - `stock_profiles_readme.md` → *How triggers get checked* says company-specific news must be looked
   up for each tracked stock; `morning_research.md` Phase 3 now checks `priority: high` stocks only.
   Reword the readme to match, or close the gap with the full watchlist check in Item 13.
@@ -704,6 +704,71 @@ it.
 To decide with the user: the fields, the phase vocabulary (and whether to split phase from driver),
 and how it relates to the weekly baseline question in `weekly_research.md`.
 
+**Decided with the user (2026-11-26 to 11-28); files written, not yet connected to the runs.**
+`shared_files/market_state/` holds `market_state.md` (a short reading header, then the values),
+`market_state_readme.md` (the writing rules), and `tracked_indices.json` (which indices, chosen by the
+user).
+
+* **Three views, kept apart:** the numbers (trend and swings for each index), the consensus (what
+  commentators say, summarised by the agent with quotes underneath), and the agent's own view (weekly,
+  plus a one-line daily working hypothesis that replaces the last one).
+* **Episodes:** named event periods, such as Jensen Huang leaving Nvidia and returning (12–23 Nov
+  2026), kept apart from the trend. During that one the growth indices' trend did not change, but the
+  swings were violent.
+* **Trend for each index**, because they can split: in late Nov 2026, 上证指数 was about 16% below its
+  June high and 创业板指 about 50%.
+* **The readme states the evidence each part needs before it changes, not which program may change
+  it** (the user's point). Which program writes which part is set in the programs, and checked by a
+  walkthrough.
+* **The thresholds are starting guides**, reviewed by `tune_guides.md`: on request at first, then
+  monthly. It only proposes changes; the user approves them. Once a script has a year of history, the
+  swings levels should be measured against each index's own past, which would make them adjust
+  themselves.
+* **Northbound flows:** daily net flows are no longer published (Caixin, 18 Aug 2024). Daily
+  northbound turnover and the most-traded stocks still are, and holdings each quarter. Collect the
+  daily figures with the data skill (Item 13), and never quote an estimate of daily net flows.
+
+**Connected (2026-11-29):** post-close Phase 5 (swings, episodes, consensus, a *Possible trend change*
+flag, the working hypothesis), written after scoring; weekend Phase 5 (trend, episode review, weekly
+consensus, comparing the three views, the weekly view), before the notebook and lessons so their
+stamps match; the morning runs and `weekly_research.md` only read it. Each day's reading goes in a
+`market_state` field in `market closes`, and the weekly view and stamp in `weekly reflections`, so the
+three views can be compared over time. The weekend run cannot read the post-close `run notes`
+(`runs readme` keeps them private to their run), which is why the daily reading is logged. Lessons
+and notebook entries now carry a `State:` line in place of the old phase labels.
+
+**Walked through (2026-12-01)**, a made-up trading day and weekend, run by run. Fixed:
+
+* Post-close Phase 5 read the morning's `run notes` for possible episodes, which `runs readme` does
+  not allow. The morning run now writes a `daily market notes` observation with an `open_question`,
+  and the post-close run looks there.
+* A consensus search that found fewer than two sources replaced a sourced consensus with `not found`.
+  Now the section stays as it is, and only that day's (or week's) log entry records `not found`. This
+  also makes the consensus safe if the 收评 wraps or the weekend round-ups are not out yet.
+* The weekly consensus had no history once the next post-close run replaced it. It now goes in a
+  `weekly_consensus` field in `weekly reflections`.
+* The 20% rule had no recorded turning point to measure from. *Since* now holds the turning point's
+  date and close.
+* Swings need ten sessions of `market closes`; until then, dated index history fills the gap.
+* Smaller: the analysis reads any *Possible trend change*; `tune_guides.md` checks `tracked indices`
+  for the swings guide's history; the first values are set before the first morning run.
+
+Open, from the walkthrough:
+
+* **Timing (for Item 12, the run schedule):** the post-close run starts at about 15:30 and reaches the
+  wraps a little later. 收评 wraps are usually out by then, but whether search has indexed them yet is
+  untested. Weekly 十大券商策略 round-ups seen so far were published on a Sunday, so a Saturday
+  `weekly_reflection.md` may often find last week's. Check both in the first runs.
+* **Moving the wraps to a later run (the user's idea, 2026-12-02),** if an earlier post-close run
+  keeps finding none. Possible, but scoring depends on them: `thesis_held` compares a prediction's
+  reason with the causes the wraps give, and so do the summary note and the report's "why it moved".
+  A later run could carry the consensus, but scoring would lose its sourced causes. First, the
+  post-close run now searches for wraps as late as it can (Phase 3, after the stocks), and records
+  when each was published, so the first weeks show when they actually appear.
+* **A track record for the consensus (the user's idea, 2026-12-01):** the daily and weekly consensus
+  are now logged, so after a few months they can be compared with what the indices did next, and
+  outlets whose reading held up can be noted in `source guide`. Wait for the data.
+
 ### 18. OpenClaw has no append action
 
 `write` can only create a file or replace all of it. This is open GitHub issue openclaw/openclaw#40001,
@@ -1016,3 +1081,29 @@ of `shared_files/`, or a dated copy elsewhere. That is also the backup in Item 1
 a value. It would check the field exists and the value is allowed, and print old and new. It is small,
 because the script already exists, but wait for a reason: add it at the first invalid JSON file or
 lost field.
+
+The user added (2026-11-28): such commands could stamp each change with what made it, a program's run
+or a request in chat. For later, if writes prove to be a problem. For now, writes stay unrestricted: no
+two runs overlap in time, so there is no risk of two edits colliding.
+
+### 27. Filling in the market calendar each year
+
+`market_calendar.json` has no years yet, so every weekday counts as a trading day. That is harmless
+for the rest of December 2026, but 1 January 2027 is a weekday holiday, and the Spring Festival
+closure follows in February.
+
+The user asked (2026-12-02) for a way to handle every future year, not only 2027. Proposed:
+
+* **A small program, `market_calendar.md`** (run name to check against `programs/`), run on request
+  or once a year in December. It finds the exchanges' holiday notice (休市安排) for the next year,
+  checks it against the State Council's holiday notice, and lists the closed weekdays with both
+  sources. Two sources must agree on every date.
+* **It only proposes**, like `tune_guides.md`. The user approves the list, then asks for it to be
+  written. A wrong calendar breaks every scheduled run, and a holiday is easy to check by eye.
+* **A warning when a year is missing.** The watchdog in Item 22 can post to Feishu from 1 December if
+  next year is missing, with no model involved. Until it exists, the programs' own "if the current
+  year is missing, say so" rule is the fallback.
+* **Unscheduled closures**, rare but possible, are handled by running the same program on request.
+
+To decide: write the program now, or fill 2027 by hand once and write the program before December
+2027.

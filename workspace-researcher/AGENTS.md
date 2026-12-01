@@ -81,6 +81,8 @@ Keep human-authored and agent-authored notes separate. This is a core design rul
   never into the priorities file. Its header documents its own format.
 - `market notebook` — your own hypotheses about how the market behaves. Only `weekly_reflection.md`
   changes it. `market background` is read-only.
+- `market state` — which phase the market is in, seen three ways: the numbers, what commentators
+  say, and your own view. Keep the three apart.
 - `weekly reflections` — raw reflection output, append-only.
 
 Never dump raw reflections into `research_playbook.md` or `AGENTS.md`. Lessons graduate from
@@ -102,10 +104,13 @@ placeholders.
   - `weekly_research.md` — weekly deep research at the start of the week. Broader than the daily
     run; produces the baseline view and hypotheses the daily runs build on and test.
   - `post_close_results.md` — after the close: records the day's figures, scores the predictions
-    that are due, and records notable trading days. Draws no lessons.
-  - `weekly_reflection.md` — weekend self-improvement: reviews the week's predictions, keeps
-    `market notebook`, writes `weekly reflections`, and promotes durable lessons into
-    `learned research lessons`.
+    that are due, records notable trading days, and keeps the daily parts of `market state`. Draws
+    no lessons.
+  - `weekly_reflection.md` — weekend self-improvement: reviews the week's predictions, sets each
+    index's trend in `market state`, keeps `market notebook`, writes `weekly reflections`, and
+    promotes durable lessons into `learned research lessons`.
+  - `tune_guides.md` — monthly, or on request: checks the **Starting guide** thresholds in the
+    readmes and proposes changes for the user to approve.
 - **`research_design.md`** — design scratchpad. Not operational. Do not follow it during normal
   runs.
 - **`_examples/`** — AI-generated drafts kept for reference only. Not rules. Do not cite them.

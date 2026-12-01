@@ -37,7 +37,7 @@
     },
     "learned research lessons": {
         "path": "~/.openclaw/shared_files/learned_research_lessons.md",
-        "description": "Agent-curated durable lessons from past research. Weighted by recency and market phase; format documented in the file's own header. Read and write."
+        "description": "Agent-curated durable lessons from past research. Weighted by recency and by the market state each was learned in; format documented in the file's own header. Read and write."
     },
     "market notebook": {
         "path": "~/.openclaw/shared_files/market_notebook.md",
@@ -46,6 +46,18 @@
     "notebook evidence": {
         "path": "~/.openclaw/shared_files/logs/notebook_evidence.jsonl",
         "description": "Dated evidence for and against each market notebook entry. Append-only."
+    },
+    "market state readme": {
+        "path": "~/.openclaw/shared_files/market_state/market_state_readme.md",
+        "description": "Rules for market state and tracked indices: what each part means, the evidence needed to change it, and the format. Read before changing either file."
+    },
+    "market state": {
+        "path": "~/.openclaw/shared_files/market_state/market_state.md",
+        "description": "Which phase the market is in: each index's trend and swings, event episodes, what commentators say, and the researcher's own view. Read market state readme before changing it."
+    },
+    "tracked indices": {
+        "path": "~/.openclaw/shared_files/market_state/tracked_indices.json",
+        "description": "The indices recorded after each close, which of them market state follows, and each one's swings guides. Change only when the user asks. Read market state readme before changing it."
     },
     "market background": {
         "path": "~/.openclaw/shared_files/market_background.md",

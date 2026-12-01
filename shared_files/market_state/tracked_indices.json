@@ -1,0 +1,29 @@
+{
+    "_note": "The indices recorded after each close. Those with in_market_state true get a row in market_state.md. swings holds each index's starting guides for the swings level (see market_state_readme.md). Change this file only when the user asks.",
+    "indices": [
+        {
+            "name": "上证指数",
+            "code": "000001.SH",
+            "in_market_state": true,
+            "swings": { "turbulent_move_pct": 2, "calm_move_pct": 1 }
+        },
+        {
+            "name": "深证成指",
+            "code": "399001.SZ",
+            "in_market_state": false,
+            "swings": null
+        },
+        {
+            "name": "创业板指",
+            "code": "399006.SZ",
+            "in_market_state": true,
+            "swings": { "turbulent_move_pct": 3, "calm_move_pct": 1.5 }
+        },
+        {
+            "name": "科创50",
+            "code": "000688.SH",
+            "in_market_state": true,
+            "swings": { "turbulent_move_pct": 3, "calm_move_pct": 1.5 }
+        }
+    ]
+}

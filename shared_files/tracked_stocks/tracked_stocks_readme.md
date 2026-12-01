@@ -3,8 +3,8 @@
 Purpose: store tracked stocks in valid JSON.
 
 ## Structure
-- Top level: sector
-- Second level: industry
+- Top level: a broad group, such as `科技`. Used only to keep the list tidy.
+- Second level: the sector, using its exact name in `sectors` (see `sectors readme` → *Sector names*)
 - Value: array of stock objects
 
 ## Stock object
@@ -28,7 +28,7 @@ Optional:
 
 ## Rules
 - Keep valid JSON only. No comments.
-- Reuse existing sector/industry names when possible.
+- Reuse existing names. Add a new one only when no existing sector fits.
 - Keep notes short, factual, and useful.
 - Append new notes; remove outdated notes when clearly obsolete.
 - Do not duplicate the same stock code.
@@ -37,8 +37,8 @@ Optional:
 ## Example
 ```json
 {
-  "Tech": {
-    "Semiconductors/半导体": [
+  "科技": {
+    "半导体": [
       {
         "name": "国光电气",
         "code": "688776.SH",
@@ -47,7 +47,7 @@ Optional:
           "Watch next earnings release"
         ],
         "tracking": "active",
-        "tags": ["defense", "semiconductor"],
+        "tags": ["军工"],
         "upcoming_events": [
           { "date": "2026-10-28", "event": "Q3 report (预约披露)" }
         ]
@@ -55,4 +55,6 @@ Optional:
     ]
   }
 }
+```
+
 <!-- READ-CHECK: RC-TRACKED-Z3D7 -->

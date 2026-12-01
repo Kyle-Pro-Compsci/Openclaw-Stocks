@@ -67,14 +67,24 @@ A sector gets an entry through one of three routes:
 2. **Watchlist** — a stock in `tracked stocks` belongs to it. Create the entry when the stock is
    added, or in the next run.
 3. **Market** — the sector is moving or in the news, and either:
-   - it has come up on two runs within a few days (the first time, note it in `daily market notes`
-     as a candidate sector); or
+   - it has come up on two runs within a few days. The first time, add a `daily market notes` entry
+     with the subject `candidate sector: <name>`, so that the next run can see it; or
    - at least two independent credible sources (grade B or better in `source guide`) report it as
      hot.
 
 A single day's headline is not enough on its own.
 
 A new entry may start thin: fill what the research established, and leave the rest `TODO`.
+
+## Sector names
+
+A sector's official name is its heading in `sectors.md`: **the Chinese name only**, such as `半导体`.
+Never add an English name. Write that exact name wherever a sector is named — `tracked stocks`, the
+logs, and stock profiles — so that the same sector always matches.
+
+Before using a new name, check that `sectors.md` does not already have the sector under another one.
+Keep sectors that can move in opposite directions apart: 石油 and 航运 are two entries, because high
+oil prices are a cost for shippers.
 
 ## Inactive sectors
 
@@ -101,7 +111,7 @@ Only update the sector entry when the answer changes the sector-level view.
 Each sector should use this structure:
 
 ```markdown
-## <Sector / Theme Name>
+## <板块或主题名称>
 
 ### Current sector state
 - Status: active
@@ -201,7 +211,6 @@ Use one of these when possible:
 * `weak`
 * `mixed`
 * `unclear`
-* `unsure`
 
 This matters because a sector can be hot but low-quality. A move led by strong core names is different from a move led only by weak followers.
 
@@ -314,7 +323,6 @@ To control bloat:
 * Keep each sector entry short.
 * Replace stale bullets instead of endlessly appending.
 * Put daily observations in `daily_market_notes.jsonl`.
-* Keep `Recent changes` short.
 * Do not include stock-specific details.
 * Do not add sectors that are not relevant to user priorities, tracked sectors, or current market movement.
 

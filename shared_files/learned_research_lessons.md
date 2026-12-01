@@ -12,9 +12,10 @@ only lessons that have proven durable graduate into this file.
 
 - **Weight recent lessons above old ones.** A lesson from last week outranks one from six months
   ago when the two conflict.
-- **Check the market phase.** Each lesson records the phase it was learned in. A lesson learned in
-  a different phase than today's market is a *hypothesis*, not a rule — apply it only if the
-  current setup genuinely resembles the one that produced it.
+- **Check the market state.** Each lesson records the state stamp from `market state` when it was
+  learned. Compare it with today's stamp: the trends, the swings, any episode. A lesson learned in a
+  different state than today's market is a *hypothesis*, not a rule — apply it only if the current
+  setup genuinely resembles the one that produced it.
 - **Struck lessons are kept, not deleted.** A lesson contradicted by later evidence is marked
   `still valid?: no` with the contradicting evidence attached. It stays as a record of what was
   tried, so the same mistake is not re-learned.
@@ -26,13 +27,11 @@ only lessons that have proven durable graduate into this file.
 One lesson per bullet, in this shape:
 
 ```markdown
-- **YYYY/MM/DD** — [phase: <market phase when learned>] <the lesson, stated as a rule>
+- **YYYY/MM/DD** — <the lesson, stated as a rule>
+  - State: <the state stamp from market state, copied exactly>
   - Evidence: <what produced it — prediction id, outcome id, or observation>
   - still valid?: yes | no | unclear <+ reason if no/unclear>
 ```
-
-Market phase values: `bull`, `bear`, `consolidation/震荡`, `policy-driven`, `liquidity-driven`,
-`theme-driven`, `unclear`.
 
 Rules:
 

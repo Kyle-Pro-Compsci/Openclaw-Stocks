@@ -65,7 +65,7 @@ Keeping these separate is a core design goal. Never merge them.
   gives an explicit standing instruction ("watch gold prices").
 - **`learned_research_lessons.md`** — agent-curated durable lessons. Self-derived learning goes
   here, never into the priorities file. Read every morning; weighted by recency and by the market
-  phase each lesson was learned in. Its header documents its own format — there is no separate
+  state each lesson was learned in. Its header documents its own format — there is no separate
   readme, because the read-weighting rules must travel with the content.
 - **`market_notebook.md`** — the agent's own hypotheses about how the market behaves. Changed only by
   `weekly_reflection.md`. Its header documents its own format.
@@ -97,6 +97,10 @@ Keeping these separate is a core design goal. Never merge them.
 | Human priorities | `shared_files/user_research_priorities.md` |
 | Agent lessons | `shared_files/learned_research_lessons.md` |
 | Agent hypotheses about the market | `shared_files/market_notebook.md` |
+| The market's current phase (trend, swings, episodes, consensus, the agent's view) | `shared_files/market_state/market_state.md` |
+| Market state rules, and the tracked indices list's schema | `shared_files/market_state/market_state_readme.md` |
+| Which indices are recorded and followed (the user decides) | `shared_files/market_state/tracked_indices.json` |
+| Reviewing the **Starting guide** thresholds, on request or monthly | `workspace-researcher/programs/tune_guides.md` |
 | Published background on what moves markets | `shared_files/market_background.md` |
 | Design scratchpad (non-runtime) | `workspace-researcher/research_design.md` |
 | Facts about the live OpenClaw install (non-runtime) | `OPENCLAW_ENVIRONMENT.md` |
@@ -144,6 +148,9 @@ cannot.
 | `RC-POSTCLOSE-J5S8` | `workspace-researcher/programs/post_close_results.md` | bottom |
 | `RC-WEEKREF-B6T4` | `workspace-researcher/programs/weekly_reflection.md` | bottom |
 | `RC-NOTEBOOK-Q8M1` | `shared_files/market_notebook.md` | end of protected header |
+| `RC-STATE-X5P3` | `shared_files/market_state/market_state.md` | end of header |
+| `RC-STATERDME-K9D2` | `shared_files/market_state/market_state_readme.md` | bottom |
+| `RC-TUNING-F3H8` | `workspace-researcher/programs/tune_guides.md` | bottom |
 | `RC-BACKGRND-L3F6` | `shared_files/market_background.md` | bottom |
 | `RC-SOURCE-M4Q9` | `shared_files/source_guide.md` | bottom |
 | `RC-LOGS-H9V4` | `shared_files/logs/logs_readme.md` | bottom |
@@ -189,6 +196,9 @@ remove the *Read-check tokens* section from `research_playbook.md` and this sect
   lead until source name, date, and link are identified.
 - **Stock-specific detail never enters `sectors.md`.** A stock's role within its sector belongs in
   that stock's profile.
+- **Mark every threshold meant to be tuned as a `**Starting guide**`**, in the readme that owns it, so
+  `tune_guides.md` can find it by searching. Put any figure a script will read in a data file, such
+  as `tracked_indices.json`, not in prose.
 - **Update `HANDOVER.md` only when the user asks.** Keeping it current after every change wastes
   time. Decisions and open questions go in `research_design.md` as usual.
 
@@ -239,8 +249,10 @@ Scaffolded, not yet run. The immediate goal is the first end-to-end morning rese
   the pre-open pair. Research gathers, analysis concludes; one cron runs both in sequence.
 - **Written, not yet exercised:** `programs/weekly_reflection.md` (weekend review, the market notebook,
   and lesson curation), `programs/new_stock_profile.md` (researches
-  one stock and writes its full profile), and `programs/post_close_results.md` (after-close figures
-  and prediction scoring)
+  one stock and writes its full profile), `programs/post_close_results.md` (after-close figures
+  and prediction scoring), and `programs/tune_guides.md` (proposes changes to the starting guides;
+  the user runs it by hand at first, monthly by cron later)
+- **New, connected, not yet walked through:** `market_state/` (Item 17 in `research_design.md`)
 - **Outline only:** `programs/weekly_research.md` (weekly baseline run — marked WIP, has open
   questions about where the baseline is stored)
 - **Empty by design:** all six `logs/*.jsonl` (append-only, nothing logged yet)
@@ -312,9 +324,13 @@ Consequences to watch for:
 4. **Add stocks** to `tracked_stocks.json`, which is `{}` today. Until it has entries the stock
    phases do nothing and only the macro/sector half of the run does work. Schema is in
    `tracked_stocks_readme.md`.
-5. **Build the profiles.** Run `new_stock_profile.md` once per stock, each in its own session if
+5. **Set the first market state.** `market_state.md` starts with everything `unclear`. With the
+   researcher, look up about a year of history for 上证指数, 创业板指 and 科创50 from dated sources,
+   agree each trend and its *Would signal a change* conditions, and record them under the file's
+   rules.
+6. **Build the profiles.** Run `new_stock_profile.md` once per stock, each in its own session if
    possible. Supervised and untimed, so that the first morning run is a normal day.
-6. **Run manually once** with the cron prompt above, and check:
+7. **Run manually once** with the cron prompt above, and check:
    - every `paths.json` key resolved, and nothing was read that no phase called for;
    - appended JSONL validates against `logs_readme.md`, and earlier lines are still there (OpenClaw
      has no append action — see Item 18 in `research_design.md`);
@@ -327,9 +343,10 @@ Consequences to watch for:
    - today's `run notes` file exists, has a section per phase with exact figures and sources, and
      its write candidates match what actually got written;
    - both reports arrived, and whether the session was compacted.
-7. **Run `post_close_results.md` manually** after that day's close, and check that it scored this
-   morning's predictions and wrote one `market closes` entry.
-8. **Then** create the cron jobs. The agent id is `researcher`; a working command shape is in
+8. **Run `post_close_results.md` manually** after that day's close, and check that it scored this
+   morning's predictions and wrote one `market closes` entry, with its `market_state` reading, and
+   that `market_state.md` changed only below its header.
+9. **Then** create the cron jobs. The agent id is `researcher`; a working command shape is in
    `OPENCLAW_ENVIRONMENT.md` §9.
 
 ## OpenClaw behavior
@@ -368,6 +385,8 @@ Each needs a live test on the workstation:
 - Whether the `message` tool reaches the Feishu group from a cron run, once it is enabled. The docs
   confirm the mechanism.
 - Which shell `exec` uses on the workstation (PowerShell 7 or 5.1).
+- Which sources the workstation can open without a VPN. The goal is to run in mainland China without
+  one. Test with a list of source sites before the first run, and record the results in `TOOLS.md`.
 - What compaction does with a long run. An earlier review read that its summariser takes about 40,000
   tokens of input, and could not tell whether it splits longer input or cuts it off. Check the
   installed docs. Until then, `run notes` is the protection.

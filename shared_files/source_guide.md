@@ -94,6 +94,26 @@ as D-level.
 Discovery and sentiment only. These can tell you *what the market believes*, which is genuinely
 useful — just never confuse it with what is true.
 
+### Commentary: what the market is saying
+
+For the consensus in `market state`, the question is what commentators say, not whether they are
+right. So the outlet's level shows whether the quote is real and accurately dated, not whether the
+view is correct.
+
+- **Daily:** market wraps (收评) from the securities newspapers above, 第一财经, or 财联社. Use two
+  different outlets, since several portals often republish one wire story.
+- **Weekly:** round-ups of broker strategists' views, such as a weekend 十大券商策略 summary, which
+  several outlets publish. Strategists are sell-side too, so their tone leans optimistic. Record what
+  they say, and remember that lean when comparing them with the prices.
+- Quote the original Chinese. A phrase such as 超跌反弹 or 震荡磨底 carries the meaning.
+
+### Figures that are no longer published
+
+- **Daily northbound net flows (北向资金净流入).** Investors could no longer calculate them daily from
+  18 August 2024 (Caixin). Any daily net-flow figure found since is a provider's estimate: never
+  present it as a fact. Still published: daily northbound turnover and its most-traded stocks, and
+  holdings each quarter.
+
 ### Mandarin vs. English
 
 - Use the **Chinese original** for anything official. English coverage of a Chinese filing or policy

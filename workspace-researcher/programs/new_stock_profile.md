@@ -74,10 +74,9 @@ Establish, with sources:
 Label each claim about what moves the stock `[research]`: it is a starting hypothesis until trading
 confirms it.
 
-Then check `sectors`: does the stock's sector have an entry? `tracked stocks` and `sectors.md` may
-name the same sector differently, so match by meaning — for example `Semiconductors/半导体` and
-`半导体 / Semiconductors`. If there is no entry, research the sector enough to start one (route 2).
-If the entry has `TODO` fields, note what this research established for them.
+Then check `sectors`: does the stock's sector have an entry? If not, research the sector enough to
+start one (route 2), naming it as `sectors readme` → *Sector names* says. If the entry has `TODO`
+fields, note what this research established for them.
 
 ## Phase 2: Financials and valuation
 
@@ -101,8 +100,8 @@ figures come from.
 1. Read `run notes` in full. Work from it, not from memory.
 2. Read each readme before writing to its file. Then write:
    * **`tracked stocks`** — add the stock if it is not listed, with `tracking: active` unless the
-     request said otherwise. Place it under existing sector and industry names where they fit. Add
-     its `upcoming_events`.
+     request said otherwise. Place it under its sector's exact name in `sectors`. Add its
+     `upcoming_events`.
    * **The profile** — the three files for a new stock, or only the filled sections for an existing
      one. Update each file's `sections_needing_refresh` to list what is still missing.
    * **`sectors`** — the new entry, or the `TODO` fields filled.

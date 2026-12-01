@@ -1,7 +1,7 @@
 # Market Background
 
 Published findings on what moves stock prices, with an emphasis on A-shares. Compiled by Claude for
-the user on 2026-11-24. **Read-only for the agent.**
+the user on 2026-11-24, and added to on 2026-11-29. **Read-only for the agent.**
 
 ## How to use this
 
@@ -10,6 +10,7 @@ the user on 2026-11-24. **Read-only for the agent.**
 * Each is one study or report. Many use older data or other trading rules, and markets change once a
   pattern is known. Ask whether it still holds today.
 * Each item is marked by how it was checked:
+  * **[text read]** — the main sections of the paper itself were read.
   * **[page read]** — the abstract or summary page was read. The full paper was not.
   * **[search only]** — known only from a search summary. Treat the details with more caution.
 
@@ -44,6 +45,36 @@ the user on 2026-11-24. **Read-only for the agent.**
 * **Crowded announcement days blunt reactions.** When more companies report on the same day, the first
   reaction to earnings is weaker and the later drift stronger (2005–2010 data) **[search only]**
   <https://ideas.repec.org/a/eme/cfripp/v4y2014i3p289-304.html>
+
+## Market phases: how long they last, and how to tell
+
+Background for `market state`.
+
+* **Bull and bear markets contain shorter phases.** Using US weekly data, this study finds four states:
+  bear, bear rally, bull correction, and bull. Bear markets averaged about 78 weeks and bull markets
+  about 256. A rally inside a bear market averaged just over half a year, a correction inside a bull
+  market about four months. A new bull market started from a bear rally with probability 0.93, and a
+  new bear market from a bull correction with probability 0.87. With only two states, the model
+  switched far more often. Volatility in bear markets was more than twice that in bull markets.
+  Turning points are only clear several weeks later. Maheu, McCurdy and Song **[text read]**
+  <https://www.economics.utoronto.ca/public/workingPapers/tecipa-402.pdf>
+* **Chinese markets may switch faster.** A study of the Chinese market with three states (bear,
+  sideways, bull) describes "frequent and quick" bear markets and no buffer between states. Liu and
+  Wang, *Pacific-Basin Finance Journal* **[search only]**
+  <https://orca.cardiff.ac.uk/103285/1/1-s2.0-S0927538X16301494-main.pdf>
+* **Index and stocks part ways.** Bear cycles in individual Chinese stocks overlapped heavily with the
+  index's, but many stocks still rose during index bear markets. Chi, Brooks and others, 2016
+  **[page read]** <https://ideas.repec.org/a/eme/sefpps/v33y2016i4p509-531.html>
+* **Dating rules need minimum lengths.** The standard rules for dating bull and bear markets require
+  each phase to last a minimum time, with a move of about 20% as the exception. Pagan and Sossounov,
+  2003 **[search only]** <https://econpapers.repec.org/RePEc:jae:japmet:v:18:y:2003:i:1:p:23-46>
+* **China has no official volatility index now.** The iVIX stopped updating in February 2018
+  **[search only]**
+  <https://www.bloomberg.com/news/articles/2018-02-22/china-s-vix-stops-updating-amid-government-scrutiny-of-options>.
+  So swings are measured from the indices' own daily moves.
+* **Sentiment gauges used by brokers** combine margin buying, ETF subscriptions, China credit default
+  swaps, option put/call ratios, and option-implied volatility. Definitions differ between brokers
+  **[search only]** <https://caifuhao.eastmoney.com/news/20260130213444203159520>
 
 ## The state in the market
 

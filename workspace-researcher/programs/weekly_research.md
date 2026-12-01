@@ -52,11 +52,11 @@ Establish the structural picture rather than the day's headlines: policy directi
 conditions, the state of major overseas markets, and any scheduled events in the coming week
 (economic releases, policy meetings, earnings dates, index rebalances).
 
-### Phase 2 — Market regime
+### Phase 2 — Market state
 
-Assess the A-share regime for the week ahead: bull / bear / consolidation / 震荡, policy-driven,
-liquidity-driven, or theme-driven. State what would signal a regime change, since this tag is what
-the market-phase weighting in `learned research lessons` keys off.
+Read `market state`, which `weekly_reflection.md` has just reviewed. Do not judge the trend again or
+change the file. Note what the week ahead's scheduled events could do to it: which could start an
+episode, or meet a trend's *Would signal a change* conditions.
 
 ### Phase 3 — Full sector review
 
@@ -82,8 +82,8 @@ to qualify; the point is to give the daily runs something concrete to confirm or
 
 ### Phase 6 — Output
 
-A baseline report the daily runs can reference: macro backdrop, regime, sector map, stocks needing
-attention, hypotheses, and the week's scheduled events.
+A baseline report the daily runs can reference: macro backdrop, the market state and what could
+change it, sector map, stocks needing attention, hypotheses, and the week's scheduled events.
 
 ## Open questions
 

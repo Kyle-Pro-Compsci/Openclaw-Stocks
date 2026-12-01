@@ -111,7 +111,7 @@ ones** — behavior from many months ago is usually irrelevant to how the stock 
 **Does this day qualify?** Record a day if it tells you something about how this stock trades: how
 it reacts at a price level, what kind of news moves it, or whether its big moves hold.
 
-As a starting guide, these days usually qualify:
+**Starting guide.** These days usually qualify:
 
 - a move of roughly 70% of the stock's daily limit or more (about 7% on the main board, 14% on
   ChiNext/STAR), or a limit-up / limit-down;
@@ -185,7 +185,7 @@ fires it and then compares that news with the stock's profile:
    `sections_needing_refresh`.
 
 A stock that is never selected for review never reaches step 2. That is why the morning run must
-select every stock whose sector, industry, or tags were touched by the day's news. It can do that
+select every stock whose sector or tags were touched by the day's news. It can do that
 from `tracked_stocks.json` alone, without opening any profile.
 
 If a file is stale and there is no time to refresh it, say the data is stale, add the section to

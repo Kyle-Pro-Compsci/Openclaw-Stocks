@@ -28,7 +28,7 @@ check rather than a general scan, and say in the report that it was needed. A pa
 
 This program sets the order of work only. How to form a view, and when to abstain, is in
 `research_playbook.md` → *Taking a stance* and *Prediction quality*. The schemas for both logs are
-in `logs readme` — read it before writing (Phase 3).
+in `logs readme` — read it before writing (Phase 5).
 
 ## Live check: Asian opens
 
@@ -60,6 +60,9 @@ hold today's updated versions, so they cannot serve as "before".
   The prediction log itself is never edited; outcomes only ever live here;
 * `daily market notes` — the most recent run's `view` notes;
 * `learned research lessons` — the lessons that could apply to today's setup;
+* `market state` — each index's trend and swings, any *Possible trend change*, the open episodes,
+  the consensus, and the weekly view. The weekly view is a prior position like any other. The
+  working hypothesis is a hypothesis, not a position;
 * `market closes` — the last five sessions, to see how each sector and stock has traded recently;
 * `market notebook` — the last few weeks and the active entries. These are hypotheses: a reason to
   look at something, not a reason to call it;
@@ -73,13 +76,13 @@ So the analysis holds three things for each sector and stock: what we thought **
 about to make. Comparing the first with today's facts is how Phase 1 finds what changed.
 
 Append a `## Prior positions` section to today's `run notes`, one line per item: what we thought
-before today, and since when. Phase 1 works from this section and the handoff.
+before today, and since when.
 
 ## Phase 1: Assemble the picture
 
-Read the `## Handoff` and `## Prior positions` sections of today's `run notes`. Work from them, not
-from memory. Re-open another file only if a call depends on something both sections lack, and say
-so in the report.
+Read the `## Handoff` and `## Prior positions` sections of today's `run notes`. Work from these
+sections and the files Phase 0 read, not from memory. Re-read a file whenever you are unsure of a
+detail. Mention it in the report only if you had to search.
 
 Sort what you have into three groups:
 
@@ -130,14 +133,14 @@ and say right or wrong without arguing about what I meant?" If yes, it is a pred
 
 ## Phase 2: Market
 
-Start from the macro developments and the market regime. For each development that matters, trace
-how it reaches A-shares:
+Start from the macro developments and the market state. The same news lands differently in a falling
+trend with turbulent swings than in a calm, rising one. For each development that matters, trace how
+it reaches A-shares:
 
 * **Directly** — the sectors it hits (Hormuz → oil, shipping).
 * **Indirectly** — the knock-on effects (instability → gold; higher oil → airline and chemical
   costs).
-* **Through policy and money** — expectations of state support, liquidity, northbound flows, the
-  yuan.
+* **Through policy and money** — expectations of state support, liquidity, foreign money, the yuan.
 * **Through mood** — whether it shifts overall risk appetite.
 
 Follow only the routes that actually apply today. One strong route beats five weak ones.
@@ -213,7 +216,7 @@ Open with a 3–5 line summary: the market call and the calls you hold with most
 
 1. **The call** — the day's calls, ranked by conviction, each with its *why*. Abstentions stated
    as such
-2. **Market regime** — the likely setup today
+2. **Market state and setup** — the state stamp from `market state`, then the likely setup today
 3. **Sector/theme view** — where the action is likely to be, and the conditions attached
 4. **Tracked stocks** — what the findings imply for each
 5. **Predictions logged** — with their invalidation conditions

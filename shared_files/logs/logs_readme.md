@@ -41,7 +41,7 @@ After a stock market prediction is made, it is recorded here to be reviewed late
 | check_date | string | The trading date it can be scored on. For `open`, `morning_session`, and `full_day`, this is the same as `trading_date`. For `weekly`, it is the last session of that week |
 | target_type | string | What is being predicted: `stock`, `sector`, `theme`, or `index`. There is deliberately no `market` value — express a broad call against a specific index so it stays scoreable |
 | target_code | string \| null | Stock code (e.g. `"600519"`) or index code. `null` for a sector/theme with no code |
-| target_name | string | Human-readable target, e.g. `"贵州茅台"`, `"semiconductors"`, `"上证指数"` |
+| target_name | string | Human-readable target, e.g. `"贵州茅台"`, `"半导体"`, `"上证指数"`. For a sector, its exact name in `sectors` |
 | horizon | string | One of: `open`, `morning_session`, `full_day`, `weekly` |
 | context | string | News and financial context behind the prediction |
 | thesis | string | Reasoning — why this outcome follows from the context |
@@ -70,7 +70,7 @@ that a sector or index prediction no longer has to be written as `"stock_code": 
   "check_date": "2025-06-17",
   "target_type": "sector",
   "target_code": null,
-  "target_name": "semiconductors",
+  "target_name": "半导体",
   "horizon": "morning_session",
   "context": "Overnight US semi rally on AI capex beat",
   "thesis": "China semi names follow US momentum; opens stronger than broad market",
@@ -141,7 +141,7 @@ The latest entry stands.
   "trading_date": "2025-06-17",
   "target_type": "sector",
   "target_code": null,
-  "target_name": "semiconductors",
+  "target_name": "半导体",
   "horizon": "morning_session",
   "actual_move": "半导体 index +1.8% at the 11:30 close, 上证指数 +0.4%; turnover up on the previous session",
   "verdict": "hit",
@@ -167,7 +167,7 @@ Each line represents a daily macro, news, or sector observation. Used for the da
 | trading_date | string | The session this note is about |
 | type | string | One of: "macro", "sector", "stock", "policy", "sentiment", "summary" |
 | kind | string | `observation` — what happened or was found, including your reading of it. `view` — what you think will happen, when it is too broad to score as a prediction. Runs that record what happened write observations; `morning_analysis.md` writes views |
-| subject | string | Topic or ticker, e.g., "US futures", "semiconductors", "600519". Start it with `notebook:` for an idea about how the market behaves that the weekend run should consider for `market notebook`, e.g. "notebook: policy headlines fading by midday" |
+| subject | string | Topic or ticker, e.g., "US futures", "半导体", "600519". Start it with `notebook:` for an idea about how the market behaves that the weekend run should consider for `market notebook`, e.g. "notebook: policy headlines fading by midday". Start it with `candidate sector:` for a sector that came up but has no entry in `sectors` yet, e.g. "candidate sector: 机器人" (see `sectors readme` → *Adding a new sector*) |
 | content | string | Concise observation or summary |
 | sources | array | Optional list of source names/URLs |
 | self_directed | boolean | `true` if this note came from the agent's own initiative rather than a prescribed program step |
@@ -221,7 +221,7 @@ the *price* did after a notable day.
 ## market_closes.jsonl
 
 One line per trading session: the closing figures for the market, the watched sectors, and every
-tracked stock. `post_close_results.md` writes it.
+tracked stock, plus that day's reading of the market state. `post_close_results.md` writes it.
 
 It is the system's own record of prices, so later runs can see how things traded without searching
 again. The morning runs read the last few sessions; `weekly_reflection.md` reads the week.
@@ -233,17 +233,19 @@ again. The morning runs read the last few sessions; `weekly_reflection.md` reads
 | id | string | Unique identifier, e.g. `close-20250617-001` |
 | timestamp | string | When this was written, in Shanghai time |
 | trading_date | string | The session these figures are from |
-| indices | array | One object per index: `{ "name", "code", "open", "high", "low", "close", "change_pct" }` |
+| indices | array | One object per index in `tracked indices`, plus any other the run needed: `{ "name", "code", "open", "high", "low", "close", "change_pct" }` |
 | market | object | `{ "turnover_yi", "advancers", "decliners", "limit_up", "limit_down" }` |
 | sectors | array | One object per sector: `{ "name", "index_used", "change_pct", "note" }`. Every sector in `sectors.md`, plus the day's three strongest and three weakest |
 | stocks | array | One object per `active` and `passive` stock: `{ "code", "name", "tracking", "open", "high", "low", "close", "change_pct", "turnover_yi", "turnover_rate", "notable" }` |
+| market_state | object | The day's reading, as written to `market state`: `{ "swings", "consensus", "working_hypothesis" }`. `swings` maps each index with a row there to `calm`, `normal`, or `turbulent`. `consensus` is `{ "their_words", "agreement", "summary", "quotes" }`, with `quotes` as `[{ "source", "date", "quote" }]`. If fewer than two sources were found, `agreement` is `not found` and the other consensus fields are `null`. Kept here so the three views can be compared over time |
 | sources | array | Where the figures came from, with dates |
 | gaps | array | Each figure that could not be found. Empty if none |
 | corrects | string \| null | Normally `null`. For a correction: the `id` of the entry it replaces, and why, e.g. `"close-20250617-001: wrong turnover figure"` |
 
 **Values:**
 
-- Every figure is a plain number, so it can be compared by a script. Never include a unit or a sign
+- Every figure is a plain number, so it can be compared by a script. `market_state` is the only
+  part that is text. Never include a unit or a sign
   like `%` in the value.
 - `change_pct` is in percent, so `-1.23` means −1.23%.
 - `turnover_yi` is the money traded (成交额) in 亿元. `1.12万亿` is `11200`, and `3.4亿` is `3.4`.
@@ -263,10 +265,11 @@ as done. To correct an entry, append a new one with the same `trading_date`, and
   "id": "close-20250617-001",
   "timestamp": "2025-06-17T15:38:00+08:00",
   "trading_date": "2025-06-17",
-  "indices": [{"name": "上证指数", "code": "000001", "open": 3385.12, "high": 3408.9, "low": 3379.55, "close": 3401.48, "change_pct": 0.42}],
+  "indices": [{"name": "上证指数", "code": "000001.SH", "open": 3385.12, "high": 3408.9, "low": 3379.55, "close": 3401.48, "change_pct": 0.42}],
   "market": {"turnover_yi": 11200, "advancers": 3105, "decliners": 1987, "limit_up": 68, "limit_down": 4},
   "sectors": [{"name": "半导体", "index_used": "申万半导体", "change_pct": 1.84, "note": "led by equipment names"}],
   "stocks": [{"code": "688776.SH", "name": "国光电气", "tracking": "active", "open": 61.2, "high": 63.4, "low": 60.95, "close": 63.05, "change_pct": 2.91, "turnover_yi": 3.4, "turnover_rate": 2.1, "notable": false}],
+  "market_state": {"swings": {"上证指数": "normal"}, "consensus": {"their_words": "震荡", "agreement": "most agree", "summary": "Both wraps describe a market moving sideways, with turnover too low to start a rally.", "quotes": [{"source": "证券时报", "date": "2025-06-17", "quote": "<exact words from the wrap>"}, {"source": "第一财经", "date": "2025-06-17", "quote": "<exact words from the wrap>"}]}, "working_hypothesis": "Money is waiting for policy news before committing."},
   "sources": ["东方财富, 2025-06-17 15:35"],
   "gaps": [],
   "corrects": null
@@ -315,6 +318,9 @@ Each line is the record of one weekly review, one entry per week. It is written 
 | scorecard | object | `{ "hit", "partial", "miss", "unscoreable", "sound_hits", "lucky_hits", "unlucky_misses", "plain_misses", "thesis_unclear", "self_directed_hit", "self_directed_total" }`, all numbers, so weeks can be compared |
 | main_reasons | array | Why calls went right or wrong, as `{ "reason", "prediction_ids" }`, using the reasons in `weekly_reflection.md` Phase 2 |
 | recommendations | string | Suggested improvements for future research, and problems noticed in how the runs went |
+| weekly_view | string | The researcher's weekly view, in full, as written to `market state` |
+| weekly_consensus | object | The week's consensus from broker strategists, in the same shape as `consensus` in `market closes`. `agreement` is `not found` if no round-up was out |
+| state_stamp | string | The state stamp from `market state` at the end of this run |
 | linked_predictions | array | List of prediction IDs referenced |
 | linked_outcomes | array | List of outcome IDs referenced |
 <!-- READ-CHECK: RC-LOGS-H9V4 -->

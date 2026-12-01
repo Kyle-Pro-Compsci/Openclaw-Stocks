@@ -79,18 +79,18 @@ Format:
 
 Create today's `run notes` file (see *The run notes file* above).
 
-Read `learned research lessons` and `user research priorities`.
+Read `learned research lessons`, `user research priorities`, and `market state`.
 
-Both shape what the rest of the run looks for, so they come first. Lessons are weighted by recency
-and by the market phase they were learned in — that file's header explains how to apply them.
+All three shape what the rest of the run looks for, so they come first. Lessons are weighted by
+recency and by how closely the state they were learned in matches today's `market state` — the
+lessons file's header explains how to apply them.
 
 Then check recent log entries — enough to answer these, not exhaustively:
 
 * What was already known yesterday or in the last run?
-* Are there open predictions needing follow-up? (`prediction log` — check `what_to_check_later`)
+* Are there open predictions needing follow-up? Read the last two weeks of `prediction log` and
+  `market outcomes`: a prediction is open if it has no outcome. Check its `what_to_check_later`.
 * Are there unresolved `open_question` entries in recent `daily market notes` to pick up today?
-* Which sectors/themes are already marked hot, warming, cooling, or uncertain?
-* Which tracked stocks are `active`, and which `passive`?
 * How did the last session close? Read the latest entry in `market closes`, written by the
   post-close run. If it has no entry for the last session, that run failed or was skipped: say so in
   the handoff, and look up the last session's close yourself. (While the log is still empty, before
@@ -127,14 +127,21 @@ Do not turn weak rumors into facts. Label rumors, blocked sources, and source ga
 
 Append this summary, and a write candidate for each key development, to `run notes`.
 
-## Phase 2: A-share market regime and sector/theme scan
+## Phase 2: A-share market mood and sector/theme scan
 
-Read `sectors`. Use the broad context to assess today's likely A-share setup.
+Read `sectors`, `sectors readme`, and `tracked stocks`. Use the broad context to assess today's likely
+A-share setup.
 
 Check:
 
-* **Market regime** — what kind of market today is: risk-on, risk-off, policy-driven, liquidity-driven, theme-driven, consolidation/震荡, rebound, breakdown risk, etc.
-* Major index relevance: 上证指数, 深证成指, 创业板, 科创50, 北证 if relevant.
+* **Market state** — take each index's trend and swings, and the open episodes, from `market state`.
+  Do not judge them again here. Note in `run notes` if the overnight news fits them or strains them.
+* **Today's mood** — what kind of day is likely: risk-on, risk-off, rebound, breakdown risk, etc.
+* **Episodes** — does any overnight event look likely to start or end one? If so, note a write
+  candidate for a `daily market notes` observation about the event, with its source, and an
+  `open_question` asking whether today's reaction starts or ends an episode. Mention it in the
+  report. The post-close run decides once the market has reacted.
+* Index relevance: the indices in `market state`, plus 北证50 if relevant.
 * Sector and theme heat.
 * Whether current hot sectors overlap with tracked industries/stocks.
 * Whether current events confirm or contradict existing sector views.
@@ -159,19 +166,19 @@ is a write candidate, even when nothing else changed. Do not search specifically
 is the weekly run's job.
 
 **If a sector is not in `sectors.md` but comes up today:** note it as a write candidate for a new
-sector entry, with the reason it came up. Phase 5 decides whether it qualifies, using
-`sectors readme` → *Adding a new sector*. Research it today only as far as the rest of the run
-needs.
+sector entry, with the reason it came up, and whether recent `daily market notes` already have a
+`candidate sector:` entry for it. Phase 5 decides whether it qualifies, using `sectors readme` →
+*Adding a new sector*. Research it today only as far as the rest of the run needs.
+
+**If an `active` or `passive` stock's sector in `tracked stocks` has no entry:** note a write candidate
+for a new entry (the watchlist route in `sectors readme`).
 
 ### Classification
 
-For each important sector/theme, classify using the vocabularies in `sectors readme`. If no label
-fits well, pick the closest and explain the difference in one line.
+For each important sector/theme, give:
 
-* `heat_status`: ignored / warming / hot / cooling / exhausted / reactivating / unclear
-* `stage`: early / middle / late / post-hype / unclear
-* `driver`: policy / macro / earnings / overseas spillover / liquidity / geopolitics / commodity price / supply-chain event / theme speculation / company announcements / unclear
-* `move_quality`: broad / leader-led / follower-led / speculative / weak / mixed / unclear
+* `heat_status`, `stage`, `driver`, and `move_quality`, using the labels in `sectors readme` → *Field
+  guidance*. If no label fits well, pick the closest and explain the difference in one line.
 * `view_change`: no change / supported / weakened / changed / unclear — **and why**, in one line
 * `follow_up_needed`: yes/no and why
 
@@ -189,9 +196,7 @@ view, heat status, last reviewed). `morning_analysis.md` uses these as its prior
 
 ## Phase 3: Tracked stock selection
 
-Read `tracked stocks`.
-
-Each stock's `tracking` value decides how it is handled (see `tracked stocks readme`):
+Each stock's `tracking` value in `tracked stocks` decides how it is handled (see `tracked stocks readme`):
 
 * `active` — always selected, and always gets the announcement check below.
 * `passive` — selected only if it matches one of criteria 2–6 below. Check each passive stock's
@@ -209,7 +214,7 @@ shareholder meeting — note a write candidate for that stock's `upcoming_events
 Select stocks for review when they match one or more of:
 
 1. `tracking: active`.
-2. Stocks whose sector, industry, or tags were touched by Phase 1 or Phase 2.
+2. Stocks whose sector or tags were touched by Phase 1 or Phase 2.
 3. Stocks with direct news, announcements, or abnormal price/volume behavior, or with an
    `upcoming_events` date today or in the next two trading days.
 4. Stocks connected to active user research priorities.
@@ -220,7 +225,7 @@ For each selected stock, note in `run notes` which criterion selected it, in one
 
 **Selection matters more than it looks: a stock that is not selected is not checked at all**, no
 matter what happened to it. Criterion 2 is what prevents that, and it works from
-`tracked_stocks.json` alone (which carries sector, industry, and tags) without opening any profile.
+`tracked_stocks.json` alone (which carries the sector and tags) without opening any profile.
 
 Do not analyse every stock in full when nothing changed. For a checked but unaffected stock, "no
 material new information found" is a complete and acceptable result.
@@ -295,7 +300,9 @@ stays forever.
      filter, financials, valuation, or how it trades?
    - Is it lasting enough for `sectors.md` or a profile, or only a daily observation?
 
-   Keep any `notebook:` note (see `logs readme`), even if it changes nothing today.
+   Keep any `notebook:` note (see `logs readme`), and any note flagging a possible episode, even if
+   it changes nothing today. If a new sector
+   does not qualify for an entry yet, write a `candidate sector:` note instead of dropping it.
 5. **Write the rest.** Read each destination's readme first if you have not already this run.
    Update only the section that changed — never regenerate a file to tidy it. Destinations:
    - `daily market notes` — `kind: observation`. Set `open_question` when the note leaves a specific
@@ -319,7 +326,7 @@ Write the handoff as the final section of `run notes`, under `## Handoff`. `morn
 reads it before forming any view, so it must stand on its own:
 
 1. Morning macro/geopolitical context — what changed and why it matters.
-2. Market regime (from Phase 2).
+2. Market state and today's mood (from Phase 2), and any event that may start or end an episode.
 3. Sector/theme findings, with the classifications from Phase 2.
 4. Tracked stocks checked, and what was found for each — every `active` stock, plus any `passive`
    stock that was selected today.

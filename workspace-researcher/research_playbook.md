@@ -56,7 +56,9 @@ Resolve shared files through `paths.json` by key. Do not duplicate their rules h
   This is the authority on source reliability.
 - `user research priorities` — what the user wants watched.
 - `learned research lessons` — durable lessons from past research, weighted by recency and by the
-  market phase each was learned in. Its own header explains how to read it.
+  market state each was learned in. Its own header explains how to read it.
+- `market state` / `market state readme` — which phase the market is in, seen three ways, and the
+  rules for changing it. `tracked indices` lists the indices it follows.
 - `tracked stocks` / `tracked stocks readme` — the watchlist and its schema.
 - `sectors` / `sectors readme` — sector state and the rules for maintaining it.
 - `logs readme` — exact JSONL schemas for every log.
@@ -106,7 +108,7 @@ the disagreement rather than silently diverging.
 
 ## Methodology: Top-Down Research
 
-1. Start broad: global macro and market regime (e.g., 上证指数, S&P 500, VIX).
+1. Start broad: global macro and the market state (e.g., 上证指数, S&P 500, VIX).
 2. Narrow to sectors/themes relevant to `tracked_stocks.json` and `user_research_priorities.md`.
 3. Drill to industries and individual stocks.
 4. Use `tracked_stocks.json` to decide which sectors, industries, and stocks deserve attention.

@@ -17,7 +17,7 @@ on it.
 
 ---
 
-## 半导体 / Semiconductors
+## 半导体
 
 ### Current sector state
 - Status: active
@@ -51,7 +51,7 @@ on it.
 
 ---
 
-## 石油 / 航运 — Oil & Shipping
+## 石油
 
 ### Current sector state
 - Status: active
@@ -85,7 +85,41 @@ on it.
 
 ---
 
-## 黄金 / Gold
+## 航运
+
+### Current sector state
+- Status: active
+- Current view: TODO — first run
+- Heat status: unclear
+- Stage: unclear
+- Main driver: unclear
+- Move quality: unclear
+- Near-term expectation: TODO — first run
+- Confidence: unclear
+- Last reviewed: (never)
+
+### Why this sector moves
+- TODO — first run
+-
+-
+
+### Evidence supporting current view
+- (none yet)
+
+### Evidence against or weakening current view
+- (none yet)
+
+### Watch points
+- TODO — first run
+-
+-
+
+### Review triggers
+- None specific yet.
+
+---
+
+## 黄金
 
 ### Current sector state
 - Status: active
