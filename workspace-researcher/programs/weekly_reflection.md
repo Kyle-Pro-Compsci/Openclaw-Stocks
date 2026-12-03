@@ -52,9 +52,11 @@ Work in Phases 1–7 and record everything in `run notes`. Change the shared fil
 1. **Find the week.** It is the most recent week whose sessions are all over, going by
    `market calendar`. Note its first and last session.
 2. **Stop if it is already done.** If `weekly reflections` has an entry with that last session as its
-   `trading_date`, reply "Operation complete: this week is already reviewed." and stop.
+   `trading_date`, end the run as `research_playbook.md` → *Operations message* says, with the
+   outcome `stopped`, and stop.
 3. **Create the `run notes` file.** Read `logs readme`.
-4. **Read the week:**
+4. **Read the week.** Read the logs with the `logs` skill's `recent` command, using `--since` and
+   `--until` for the week's first and last session.
    * `prediction log` and `market outcomes` — every prediction with a `check_date` in the week, and
      its outcome;
    * `market closes` — the week's sessions, including each day's swings, consensus, and working
@@ -63,7 +65,8 @@ Work in Phases 1–7 and record everything in `run notes`. Change the shared fil
    * `daily market notes` — the week's entries;
    * `learned research lessons` and `market notebook`, in full, and the recent `notebook evidence`;
    * for each `active` stock, and each `passive` stock that had a notable day this week:
-     `stock_profile.json`, and the week's entries in its `trading_history.jsonl`.
+     `stock_profile.json`, and the week's entries in its `trading_history.jsonl`;
+   * `run status` — how each of the week's runs went.
 5. **Note what is missing:** sessions with no `market closes` entry, and predictions that were due but
    have no outcome. These are findings too.
 
@@ -197,8 +200,9 @@ note a candidate to mark it. If there are more than about 30 valid lessons, note
 ## Phase 8: Write
 
 1. **Read `run notes` in full.** Work from it, not from memory.
-2. **Before each write, check it is not already there.** A run that stopped partway may have made some
-   of these changes.
+2. **A run that stopped partway may have made some of these changes.** Before each write, check it
+   is not already there. For `weekly reflections`, the `logs` skill does this itself: if it refuses
+   the entry as already there, skip it.
 3. **Write, in this order:**
    1. **`market state`** — the candidates from Phase 5, by `edit` only, one section at a time, with a
       line in *Changes* for each change the readme says needs one.
@@ -213,8 +217,8 @@ note a candidate to mark it. If there are more than about 30 valid lessons, note
 
 ## Phase 9: Report
 
-Send a report to the Feishu group as the run's final reply. Open with 3–4 lines: the week's score, and
-the most useful thing learned.
+Send a report to the team group (`TOOLS.md`). Open with 3–4 lines: the week's score, and the most
+useful thing learned.
 
 1. **Score** — the grid from Phase 1 with its counts, and the calls in each box.
 2. **Why** — what made the sound hits work, what the misses had in common, and what would have helped.
@@ -225,13 +229,12 @@ the most useful thing learned.
 6. **Notebook and stocks** — new entries, new stock claims, and status changes, one line each,
    presented as hypotheses.
 7. **For next week** — what `weekly_research.md` or the morning runs should look into.
-8. **Problems noticed** — instructions that were unclear or contradicted each other, sources that
-   failed, and runs that did not happen. Facts only, for the user to act on.
 
 Keep facts, interpretation, and uncertainty apart, as in every report.
 
-At the end, list every token from the `## Read-checks` section of `run notes` (see
-`research_playbook.md` → *Read-check tokens*). Then say whether you saw a compaction summary during
-the run (yes / no).
+Then end the run as `research_playbook.md` → *Operations message* says. Under **Problems**, add
+what the week showed: instructions that were unclear or contradicted each other, sources that failed
+more than once, and runs that did not happen or had problems, from `run status`. Facts only, for the
+user to act on. Build the `Read-checks:` line from the `Read-check:` lines in `run notes`.
 
 <!-- READ-CHECK: RC-WEEKREF-B6T4 -->

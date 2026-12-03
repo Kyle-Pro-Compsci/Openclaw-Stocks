@@ -63,23 +63,24 @@ Phase 7.
 1. **Find the session this run covers.** Read `market calendar`. If today is a trading day and it is
    after 15:00 Shanghai time, the session is today's. Otherwise it is the most recent trading day
    before today: this is a catch-up run.
-2. **Stop if the session is already recorded.** Read the last few entries of `market closes`. If the
-   session already has an entry, reply with one line, "Operation complete: nothing new to record.",
-   and stop. This is what happens when the job fires on a market holiday. Any predictions still due
-   are picked up by the next run.
+2. **Stop if the session is already recorded.** Read the last few entries of `market closes` with
+   the `logs` skill's `recent` command. If the session already has an entry, end the run as
+   `research_playbook.md` → *Operations message* says, with the outcome `stopped`, and stop. This is
+   what happens when the job fires on a market holiday. Any predictions still due are picked up by
+   the next run.
 3. **Create the `run notes` file**, following `runs readme`. Read `tracked stocks`, `tracked indices`,
    `market state`, and `logs readme`.
 4. **List the predictions due for scoring.** Read the last two weeks of `prediction log` and
-   `market outcomes`; older predictions have all been settled (see *market_outcomes.jsonl* in
+   `market outcomes`, with `recent`; older predictions have all been settled (see *market_outcomes.jsonl* in
    `logs readme`). A prediction is due if its `check_date` is on or before this session and it has no
    outcome yet. Write each one to `run notes` with only its `id`, target, `horizon`, `check_date`,
    `predicted_move`, and `what_to_check_later`. Leave out the thesis and evidence for now (see
    Phase 4).
 5. **Note any earlier sessions that have no entry** in `market closes`, for example after the gateway
    was down for several days. Record only the session from step 1, and list the missing ones in the
-   report.
+   operations message.
 6. **Check that the morning run happened:** does `run notes` have `morning/<session date>.md`? If
-   not, say so in the report.
+   not, say so in the operations message.
 
 ## Phase 1: The market close
 
@@ -215,10 +216,9 @@ This phase comes after scoring, so that no reading of the market colours the ver
 
 1. **Read `run notes` in full.** Work from it, not from memory.
 2. **Read each destination's readme** if you have not already done so in this run.
-3. **Before each write, check it is not already there.** A run that stopped partway may have
-   written some of these already. Skip an outcome for a prediction that already has one, a summary
-   note for a session that already has one, a history entry for a date that is already in the
-   file, and a line in *Changes* in `market state` that is already there.
+3. **A run that stopped partway may have written some of these already.** The `logs` skill refuses
+   a log entry that is already there; skip it and carry on. For `market state`, check before each
+   change, and skip a line in *Changes* that is already there.
 4. **Write, in this order:**
    1. **`market outcomes`** — one entry for each prediction scored in Phase 4.
    2. **`daily market notes`** — one `type: summary`, `kind: observation` note: how the market
@@ -243,7 +243,7 @@ This phase comes after scoring, so that no reading of the market colours the ver
 
 ## Phase 8: Report
 
-Send a short report to the Feishu group. People may be waiting on it, so keep it brief.
+Send a short report to the team group (`TOOLS.md`). People may be waiting on it, so keep it brief.
 
 Open with 2–3 lines: how the market closed, and today's score.
 
@@ -256,13 +256,11 @@ Open with 2–3 lines: how the market closed, and today's score.
 4. **Stocks** — notable days, levels broken, and any `passive` stock flagged for the morning.
 5. **Market state** — any change to swings or episodes, a *Possible trend change* if one was set,
    what commentators called the phase, and the working hypothesis, labelled as a hypothesis.
-6. **Gaps** — missing figures, predictions left open, sessions missing from `market closes`, and
-   whether this morning's run happened.
+6. **Gaps** — missing figures, and predictions left open.
 
 Do not draw lessons or suggest changes. That is the weekend's job.
 
-At the end, list every token from the `## Read-checks` section of `run notes` (see
-`research_playbook.md` → *Read-check tokens*). Then say whether you saw a compaction summary during
-the run (yes / no).
+Then end the run as `research_playbook.md` → *Operations message* says. Build its `Read-checks:`
+line from the `Read-check:` lines in `run notes`.
 
 <!-- READ-CHECK: RC-POSTCLOSE-J5S8 -->

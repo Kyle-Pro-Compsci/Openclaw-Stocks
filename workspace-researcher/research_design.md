@@ -836,6 +836,86 @@ OpenClaw workstation. The script can be tested on the home PC, but two checks ne
 workstation: the skill loads from `workspace-researcher/skills/`, and Chinese text survives a round
 trip through `exec`.
 
+**Decided with the user (2026-12-02):**
+
+* **`recent` replaces `tail`:** it selects entries by `trading_date` (`--since`, `--until`), since
+  runs ask for "the last two weeks", not a number of lines.
+* **The script fills in `id` and `timestamp`**, so the agent no longer counts the day's entries.
+* **The entry may be JSON in any layout.** The script checks it and writes it as one line.
+* **Run notes go through `append` too**, which creates the file if it is missing. With that,
+  `AGENTS.md` needs one rule: never use `write` on a file that already exists.
+* **Checks:** every field in the log's table in `logs_readme.md` is present (read from the readme
+  itself, so the format stays in one place), plus the duplicate checks above. Allowed values come
+  later.
+* **Error messages written for the agent:** one plain line per problem, saying what is wrong, which
+  rule it breaks and where that rule is, and that nothing was written. For example: `Missing field
+  "thesis_held" (logs_readme.md → market_outcomes.jsonl). Nothing was written.` A non-zero exit
+  code. An unexpected crash gives a short message first, then the technical detail.
+* **All or nothing:** check everything first, then write the line in one go and read it back. If a
+  file's last line is broken, refuse to add after it and say so.
+* **On failure:** if the message says the entry was wrong, fix it and try again, at most twice. A
+  retry cannot duplicate, because duplicates are refused. Otherwise, keep the entry in `run notes`,
+  say so in the report, and carry on. Never fall back to `write`.
+* **Scratch files** (the entry the agent writes before calling the script) go in `~/.openclaw/tmp/`.
+  It sits outside the repo, so git already ignores it, and every skill can share it. Give it a
+  `paths.json` key.
+* **A broken line does not block a log.** Each line of a `.jsonl` file is read on its own, so one
+  broken line does not stop the rest being read. The script adds new entries after it, warns, and the
+  run reports it. Refusing would have meant every later run losing its entries until the user
+  repaired the file. The cost: a broken line cannot be checked for duplicates.
+* **A locked file is retried once** after 2 seconds, and only if nothing was written the first time.
+
+**Built (2026-12-02):** `workspace-researcher/skills/logs/` (`logs.py` and `SKILL.md`), with `append`,
+`append-notes`, and `recent`, tested on the home PC.
+
+**Wording done (2026-12-04):** the programs, readmes, `AGENTS.md`, and `CLAUDE.md` now use the skill.
+`AGENTS.md` forbids `write` on any existing file except in `scratch`. Programs read logs with
+`recent`. Run notes are only added to, so a rerun starts with a new dated heading instead of checking
+whether the file exists, and read-check tokens go on `Read-check:` lines instead of a section.
+Each stock's `trading_history.jsonl` now follows the logs' rules (`trading_date`, `id` with prefix
+`hist`, `timestamp`); the script finds a log's readme as the nearest `*_readme.md` above it. A
+duplicate refusal on a rerun means "already written: skip it", never a reason for `--correction`.
+Still to do: the workstation checks in `CLAUDE.md` → *Still unverified*.
+
+**Recovery after a failed write:**
+
+* The run still sends its report, keeps the entries in `run notes`, and puts the failure in its
+  operations message (Item 29), with the next step for the user.
+* The user fixes the cause, then reruns the same program for the same day. Duplicate refusal makes a
+  rerun safe: what was written is skipped, and the rest is added. The post-close run treats it as a
+  catch-up for the same session, because `market closes` is written last. The weekend run works the
+  same way, with `weekly reflections`.
+* **Starting a rerun (decided 2026-12-04):** by hand, either `openclaw cron run <job id>` on the
+  workstation, or a message to the researcher. The programs have no rerun rule, so the team group is
+  not sent the report twice only if the message says so: "Rerun `post_close_results.md` for
+  2026-12-08. Send the report to my channel instead of the group."
+* Morning predictions are not logged after the open, since they would be scored with hindsight. The
+  morning report already shows them, so the gap is in scoring only.
+* A run that sends nothing at all is the watchdog's job (Item 22).
+
+**Automatic repair (the user's idea, 2026-12-02), for later:** something that fixes a broken log when
+the user is not there, keeping a backup to compare against. Proposed as a `repair` command in the same
+script rather than an agent edit, since the fix is mechanical:
+- copy the log to a dated backup;
+- move each broken line into a `.broken` file beside it;
+- print what it moved.
+
+The watchdog, or the agent, could run it unattended. Not urgent while a broken line blocks nothing.
+
+The user asked (2026-12-03) whether the agent could then "handle it". Proposed:
+
+* `repair` prints each broken line back to the agent, with its line number, where it was moved, and
+  any `id` or date it can still pick out of it.
+* **The rule for handling it:** re-add an entry only from a source that still holds it whole, such
+  as that run's `run notes` (they list every write candidate) or the report that was sent. Never
+  rebuild an entry from the fragment. A cut-off line has lost part of the entry, and a model will
+  readily fill the gap with something plausible that then looks valid. If no source has it, leave it
+  in the `.broken` file and report it. Re-adding goes through the skill, so an entry a rerun has
+  already restored is refused as a duplicate.
+* Reading another run's notes is an exception to `runs readme`, allowed for repairs only.
+* **Supervised first:** for the first few cases, the agent proposes what it would re-add and from
+  where, and the user approves. Unattended once it has proven reliable. A small first test of Item 28.
+
 ### 19. Safety protocols for the workstation
 
 The installed defaults are open: `exec` runs any command on the host with no approval, there is no
@@ -1107,3 +1187,133 @@ The user asked (2026-12-02) for a way to handle every future year, not only 2027
 
 To decide: write the program now, or fill 2027 by hand once and write the program before December
 2027.
+
+### 28. Improvising on requests, with a guide book — much later
+
+**The user's idea (2026-12-02):** rather than writing a program for every kind of request, let the
+researcher improvise. It would follow a guide book on how to handle requests, with access to the
+workspace and shared files. For sensitive files, such as programs, readmes, and `AGENTS.md`, it
+proposes a change first and makes it only once approved.
+
+Related: Item 23 (looking into a news event on request), Item 26 (how the agent may edit each kind of
+file), and Item 19 (safety protocols). Not before the scheduled runs are working.
+
+### 29. Two outputs: the team's report, and one for the user
+
+**The user's idea (2026-12-03):** keep the Feishu group's output clean, and send errors, failures,
+and fixes somewhere the user handles. If that is hard, at least one readable record the user can
+watch, which points to the detail.
+
+Every report used to end with operational detail the trading team does not need: read-check tokens,
+compaction, missing sessions, and problems noticed.
+
+**Done (2026-12-04), a clean split:**
+
+1. **The team group gets the reports:** findings, calls, scores, and the gaps in the evidence, since
+   those change how far a conclusion can be trusted. `tune_guides.md` is the exception: its
+   proposals are for the user to approve, so its report goes to the user's channel.
+2. **The user's channel gets one operations message per run:** the outcome, every problem with its
+   exact error, what was written, the next step for the user, compaction, the `run notes` file, and
+   the read-check tokens. Its contents are in `research_playbook.md` → *Operations message*. On
+   2026-12-03 the user first chose to have every report copied there too, then on 2026-12-04 chose
+   this split instead: sending each report twice doubles what the model writes, and the user is in
+   the group anyway.
+3. **One place to look:** the `run status` log, one entry per run with the same content, added just
+   before the operations message. The watchdog (Item 22) can read it with no model involved, and the
+   weekend run reads the week's entries to report repeated problems.
+4. **Where things are named:** the two chat ids are in `TOOLS.md`. Each program's report phase says
+   which chat its report goes to, so changing a route means changing one line there. A routing table
+   in `TOOLS.md` was tried and dropped: a lookup made late in a long run is less reliable than an
+   instruction in place.
+5. **Cron delivery:** the job's `--announce` goes to the user's channel and the run's final reply is
+   `NO_REPLY` (`CLAUDE.md` → *The morning cron job*), so a crash message never reaches the group.
+
+To check: whether the researcher can send to a second Feishu chat from a cron run (sending to the
+group is already unverified), and the cron delivery behaviour; both are in `CLAUDE.md` → *Still
+unverified*. If the second chat fails, the `run status` log alone still works. Note that the home PC
+only sees that log once the workstation commits and pushes, which is one more reason for the message
+or the watchdog's summary.
+
+### 30. Review the rerun system — after the first few weeks of runs
+
+**The user's request (2026-12-04):** step back and review the whole way reruns are handled. Is it
+the best answer to the problem, and what else could do the job?
+
+**The problem.** A run can stop partway: a crash, a failed write, the gateway going down, a session
+cut short. Some files are then written and others are not. Running it again has to finish the job
+without writing anything twice, and without sending the team a second report.
+
+**What is in place (2026-12-04):**
+
+* **"Done" markers, written last.** `market closes` for the post-close run and `weekly reflections`
+  for the weekend run. Each program's Phase 0 stops if its marker is already there.
+* **Duplicate refusal in `logs.py`.** It refuses a second outcome for a prediction, a second close
+  for a session, a second summary note, a second history entry for a day, a repeated prediction, and
+  an identical entry. A refusal means "already written: skip it", never a reason for `--correction`.
+* **"Check before each write"** for the files the skill does not cover: `market state`, the
+  notebook, profiles, and lessons.
+* **Run notes:** each run starts with a dated heading, so a rerun simply starts a new section.
+  `run status` records `started: rerun`.
+* **Reruns are started by hand** (Item 18 → *Starting a rerun*), and the message says where the
+  report goes. The programs have no rerun rule of their own.
+* Morning predictions are not logged after the open.
+
+**Where the files say "if you find this, it is a rerun" (2026-12-04).** To rebuild this list, search
+for `rerun`, `already`, `stopped partway`, and `catch-up`.
+
+* `post_close_results.md` — Phase 0 step 2 (stop if the session is recorded), Phase 7 step 3;
+* `weekly_reflection.md` — Phase 0 step 2, Phase 8 step 2;
+* `runs_readme.md` — the start heading;
+* `logs/SKILL.md` — "If it says the entry is already there"; and the duplicate messages in `logs.py`;
+* `logs_readme.md` — `run status` (`started`, `next_step`), the `corrects` field in `market closes`,
+  and corrections in `market outcomes`.
+
+**A gap already visible:** the morning run has no done marker and no early stop. A rerun would
+re-add `daily market notes` observations whose wording differs, since only identical entries are
+refused. Repeated predictions are caught.
+
+**Other approaches to weigh:**
+
+* **Decide outside the model.** The gate script from Item 22 (a scheduling gate and watchdog) works
+  out "fresh run, rerun, or nothing to do" and passes the facts in, so no program needs the checks.
+* **Resume instead of redo.** Each phase writes a "Phase N done" line to `run notes`, and a rerun
+  starts after the last finished phase.
+* **One write step, all or nothing.** Every program collects its writes in `run notes`, and a single
+  script applies them all at the end. A run then writes everything or nothing, which removes most
+  "is it already there" checks. The largest change.
+* **Never rerun.** Let the next scheduled run catch up, and accept the occasional missing day.
+
+Decide with evidence: `run status` will show how often runs actually stop partway, and where.
+
+### 31. Brief for a maintenance session on the workstation — when the user says
+
+**The user's note (2026-12-04):** the user will later start a Claude Code session on the OpenClaw
+workstation. It will see far more than this repo, so it needs a brief. Write it only when the user
+asks.
+
+**Already present:** `HANDOVER.md` was written for this move, but it was last updated 2026-11-06.
+`CLAUDE.md` has the first-run checklist and *Still unverified*. `OPENCLAW_ENVIRONMENT.md` has the
+facts as checked on 2026-11-04.
+
+**Missing, to add when the time comes, most likely as a rewrite of `HANDOVER.md`:**
+
+1. **A map of `~/.openclaw/`:** which folders are this repo's (`workspace/`, `workspace-researcher/`,
+   `shared_files/`, the maintainer files) and which are OpenClaw's own (`openclaw.json`, which holds
+   secrets and must never be printed or committed; `agents/*/sessions/` transcripts; `cron/`; the
+   logs). What the session may read, and what it may change.
+2. **The files mainly worked on:** the programs, the playbook, the readmes, `AGENTS.md`, `TOOLS.md`,
+   and `skills/logs/`.
+3. **What to watch on the first runs:**
+   * the first-run checklist;
+   * the `run status` entries and the operations messages;
+   * the transcripts, for `logs.py` calls and any `write` on an existing file;
+   * compaction;
+   * whether the morning run finishes before 09:15;
+   * which sources open without a VPN;
+   * Feishu delivery to both chats.
+4. **Open questions:** *Still unverified*, and the most relevant items here: Item 18 (no append
+   action), Item 22 (a scheduling gate and watchdog), Item 29 (two outputs), Item 30 (this review).
+5. **How the user likes to work,** copied from the home PC's Claude memory, since memory does not
+   travel with the repo.
+6. **Git on the workstation:** agent-written data, pull conflicts, and committing the agent's
+   output before pulling (`CLAUDE.md` → *Deployment*).

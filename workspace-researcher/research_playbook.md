@@ -29,8 +29,8 @@ Rules specific to *doing research*:
 Several guidance files contain a read-check token, usually near the end, in an HTML comment of the
 form `READ-CHECK: RC-<NAME>-<CODE>`.
 
-**At the end of a research task, list every read-check token you encountered this run**, on a
-single line:
+**At the end of a run, list every read-check token you encountered**, on a single line in the
+operations message (see *Operations message*):
 
 `Read-checks: RC-PLAYBOOK-K7X2, RC-SOURCE-M4Q9, RC-LOGS-H9V4`
 
@@ -279,17 +279,39 @@ Research output should be concise but not shallow. Include:
 - affected markets, sectors, themes, or stocks;
 - source quality and freshness;
 - your stance for the day, and what would invalidate it;
-- what to watch next;
-- file updates made or recommended;
-- the `Read-checks:` line.
+- what to watch next.
 
 Avoid generic market commentary, unsupported conclusions, stale narratives repeated without reason,
 overconfident claims from weak sources, and long summaries that do not change a decision.
 
+A report is for the team. How the run itself went goes in the operations message instead. A gap in
+the evidence stays in the report, because it changes how far the conclusions can be trusted.
+
+## Operations message
+
+Every program run ends with one message to the user's channel (`TOOLS.md`), after its reports. It
+is for the user, who maintains the system: it says how the run went, not what it found. Send it even
+when the run stopped at an early check or could not finish. Plain sentences, in this order:
+
+1. **Outcome:** finished; finished with problems; stopped at its early check, and which one; or
+   could not finish. Name the last phase finished.
+2. **Problems:** each failed tool, failed write, `WARNING:` line from the `logs` skill, source the
+   run needed but could not open, and anything done differently from the program, with the reason.
+   Quote error text exactly. "None" if there were none.
+3. **Written:** what was added or changed, by log `id` or by file, and any update flagged as needed
+   but not done.
+4. **Next step for the user,** if any: for example, which program to rerun, for which date, and why.
+5. **Compaction:** whether you saw a compaction summary during the run, or "unknown".
+6. **Run notes:** this run's file, if the program keeps one.
+7. The `Read-checks:` line.
+
+First add the same content as one entry to `run status`, with the `logs` skill (`logs readme` has
+the fields). Then send the message, and say in it if that entry could not be added.
+
 ## Where each thing gets written
 
 Which log or file receives a finding — and the exact schema for it — is owned by the relevant
-readme, not by this playbook. Read `logs readme` before appending to any log.
+readme, not by this playbook. Read `logs readme` before adding to any log.
 
 The split at a glance:
 
@@ -300,8 +322,6 @@ The split at a glance:
 - `learned research lessons` — curated durable lessons only.
 - `sectors` — sector baseline and current sector view.
 - stock profiles — stock-specific relevance, financial/valuation digest, market behavior cache.
-
-All logs are append-only. Never overwrite an entry.
 
 ## Failure Handling
 

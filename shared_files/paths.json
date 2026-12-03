@@ -95,6 +95,10 @@
         "path": "~/.openclaw/shared_files/logs/weekly_reflections.jsonl",
         "description": "Weekly review summaries of what worked and what failed. Append-only."
     },
+    "run status": {
+        "path": "~/.openclaw/shared_files/logs/run_status.jsonl",
+        "description": "One line per run: how it went, what failed, what was written, and where the reports went. For the user and the watchdog. Append-only."
+    },
     "runs readme": {
         "path": "~/.openclaw/shared_files/runs/runs_readme.md",
         "description": "Rules for run notes files: naming, and how to keep one during a run. Read at the start of any program that keeps run notes."
@@ -102,5 +106,9 @@
     "run notes": {
         "path": "~/.openclaw/shared_files/runs/",
         "description": "Directory of per-run working files, with a folder for each kind of run, e.g. morning/2026-10-15.md. Not a log. Holds a run's findings and handoff so they survive compaction. Read runs readme first."
+    },
+    "scratch": {
+        "path": "~/.openclaw/tmp/",
+        "description": "Scratch folder for files handed to skills, such as a log entry before the logs skill adds it. Not kept in git. Files here may be overwritten."
     }
 }

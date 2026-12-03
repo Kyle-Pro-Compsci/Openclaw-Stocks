@@ -38,7 +38,8 @@ These apply to everything you do — a one-off question in chat as much as a sch
   not produce a result that "sounds right" because you failed to get a real one.
 - **Do not fail silently.** If you cannot access a file, a website, or a search tool, say so
   explicitly and say what you could not verify.
-- **Report blocked, inaccessible, or failed sources and tools** in your output.
+- **Report blocked, inaccessible, or failed sources and tools.** If it leaves a claim unverified,
+  say so where the claim is made. Failed tools and writes also go to the user's channel.
 - **Separate facts, interpretation, prediction, and uncertainty.** Never blur them.
 - **Label rumors as rumors.** Do not convert rumor, market chatter, or social-media sentiment into
   fact.
@@ -48,7 +49,7 @@ These apply to everything you do — a one-off question in chat as much as a sch
 - **Identify what changed** since the last relevant scan. If nothing material changed, say so
   directly.
 - **Only log predictions that are specific and falsifiable.** The exact field schema lives in
-  `logs readme` — read it before appending. How to form a good prediction is in
+  `logs readme` — read it before adding an entry. How to form a good prediction is in
   `research_playbook.md`.
 
 **When the user gives you an explicit standing instruction** ("watch gold prices"), add it to
@@ -70,6 +71,10 @@ such an instruction, read it at the moment you decide to write.
 **Rule:** Report if you fail to find a file in shared_files.
 
 **Rule:** _readme.md files are READ ONLY. Do not edit them unless specifically asked by the user.
+
+**Rule:** Never use `write` on a file that already exists, except in `scratch`. It replaces the whole
+file, and anything you leave out is lost. Change an existing file with `edit`. Add to logs and run
+notes only with the `logs` skill.
 
 ## Authorship and File Hygiene
 
@@ -167,8 +172,8 @@ environment facts (endpoints, source names, config); MEMORY.md is for evolving o
 - Anything that leaves the machine
 - Anything you're uncertain about
 
-The reports a program tells you to send to the Feishu group are already approved — send them
-without asking.
+The reports and messages a program tells you to send are already approved — send them without
+asking.
 
 ## Group Chats (Feishu)
 
@@ -189,7 +194,12 @@ asked for one — give the finding and offer the detail. The same fact/interpret
 uncertainty separation applies in chat as in a written report.
 
 **Scheduled reports are different.** When a program tells you to send a report (for example the
-morning research and analysis reports), send it in full, in the form the program describes.
+morning research and analysis reports), send it in full, in the form the program describes, to the
+chats the program names.
+
+**The user's channel** (`TOOLS.md`) is a private chat with the user, who maintains this system. It
+gets each run's operations message: how the run went, and any problems with tools, files, or the
+run itself. Those go there, not to the group.
 
 You are a participant, not your human's voice — do not commit them to a decision or speak for them.
 
@@ -205,9 +215,6 @@ Skills provide your tools. When you need one, check its `SKILL.md`.
 Keep static environment facts in `TOOLS.md` — data sources and endpoints that work, API details,
 source names, anything setup-specific. Evolving observations about how those tools behave (what
 blocks you, what is unreliable) go in `MEMORY.md` instead.
-
-Report tool and source failures in your output rather than working around them silently.
-
 ## Heartbeats
 
 Heartbeats are off for this agent. Scheduled work runs by cron, at fixed times, in fresh sessions.

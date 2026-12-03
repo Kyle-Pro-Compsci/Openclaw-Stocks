@@ -27,15 +27,16 @@ example:
 * `profile/2026-10-15_688776.md` — `new_stock_profile.md`, one file per stock.
 
 A program whose `Run name:` line says it **continues** a run never creates a file. It opens the file
-the earlier program created. If that file is missing, say so in the report.
+the earlier program created. If that file is missing, say so in the operations message.
 
 ## Rules for every run
 
-* **Create the file at the start of the run**, unless your program continues a run. Check first
-  whether it already exists. If it does (a rerun), add a `# Rerun <HH:MM>` heading and continue below
-  it. Never overwrite it. The run's folder does not need creating separately: writing the file
-  creates it.
-* **At the end of each phase, append that phase's findings**, each with its source name, date, and
+* **Add to the file only with the `logs` skill's `append-notes`.** It creates the file and its
+  folder on first use, and never overwrites.
+* **Start the run with a heading** naming the run, the date, and the time it started, unless your
+  program continues a run. If the file already exists (a rerun), this heading marks where the rerun
+  begins.
+* **At the end of each phase, add that phase's findings**, each with its source name, date, and
   link.
 * **Copy figures exactly** as the source states them. Do not round or paraphrase.
 * **When you need an earlier finding, read it from this file** rather than relying on memory. If
@@ -43,8 +44,8 @@ the earlier program created. If that file is missing, say so in the report.
 * **At the end of each phase, write `Next: Phase N`** here, then re-read that phase's section of the
   program you are running before starting it. Compaction can summarise the program's own
   instructions away, not only the findings.
-* **When you see a `READ-CHECK` token** in any file, record it here straight away, under
-  `## Read-checks`. The run's final token list is built from this section, not from memory.
+* **When you see a `READ-CHECK` token** in any file, record it here straight away, on its own line
+  starting `Read-check:`. The run's final token list is built from those lines, not from memory.
 
 ## What each program adds
 
@@ -55,16 +56,15 @@ candidates* in Phases 1–4 and writes nothing else until Phase 5.
 ## Format
 
 ```markdown
-# Morning run 2026-10-15
+# Morning run 2026-10-15, started 07:30
+
+Read-check: RC-EXAMPLE-0000
 
 ## Phase 1 — Macro
 ### Findings
 - Brent +5.2% overnight on reports of a tanker seizure near Hormuz (Reuters, 2026-10-15 03:10 CST, <link>)
 
 Next: Phase 2
-
-## Read-checks
-- RC-EXAMPLE-0000
 ```
 
 <!-- READ-CHECK: RC-RUNS-D6K3 -->

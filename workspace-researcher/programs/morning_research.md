@@ -39,8 +39,9 @@ The Asian opens (KOSPI, Nikkei, both 08:00 Shanghai time) are checked later, at 
 
 ## Output
 
-This program sends one message: the **research report**, at the end of Phase 6. Do not send a
-message per phase. `morning_analysis.md` then sends a second report with the day's view.
+This program sends one message: the **research report**, to the team group, at the end of Phase 6.
+Do not send a message per phase. `morning_analysis.md` then sends a second report with the day's
+view, and the run's one operations message.
 
 Exception: when a human is running this interactively and asks to see the work, per-phase output is
 fine.
@@ -66,7 +67,7 @@ What this program adds to the readme's rules:
 Format:
 
 ```markdown
-# Morning run 2026-10-15
+# Morning run 2026-10-15, started 07:30
 
 ## Phase 1 — Macro
 ### Findings
@@ -93,10 +94,11 @@ Then check recent log entries — enough to answer these, not exhaustively:
 * Are there unresolved `open_question` entries in recent `daily market notes` to pick up today?
 * How did the last session close? Read the latest entry in `market closes`, written by the
   post-close run. If it has no entry for the last session, that run failed or was skipped: say so in
-  the handoff, and look up the last session's close yourself. (While the log is still empty, before
-  the first post-close run, just look it up.)
+  the handoff and the operations message, and look up the last session's close yourself. (While the
+  log is still empty, before the first post-close run, just look it up.)
 
-Read recent entries only. These logs grow indefinitely and old entries are rarely relevant today.
+Read logs with the `logs` skill's `recent` command, never with `read`: `read` starts at the top of
+the file, and these logs grow indefinitely. Old entries are rarely relevant today.
 
 ## Phase 1: Wide macro / geopolitical / economic scan
 
@@ -353,7 +355,8 @@ in the analysis report.
 
 Open the report with a 3–5 line summary of what matters most this morning, then give the detail.
 
-Save the full report text in `run notes` under `## Research report`, then send it. If you cannot
+Save the full report text in `run notes` under `## Research report`, then send it to the team group
+(`TOOLS.md`). If you cannot
 send a message partway through a run, write "Research report not sent: <reason>" under that
 heading and carry on. `morning_analysis.md` will send it at the end.
 

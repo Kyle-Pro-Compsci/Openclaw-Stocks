@@ -117,7 +117,8 @@ Reply where the request came from — in the session, or in Feishu if it was ask
 4. The sector entry — created, filled, or already complete.
 5. Whether the stock was added to `tracked stocks`, and with which `tracking` value.
 6. Blocked sources and anything that could not be verified.
-7. Read-check tokens from the `## Read-checks` section of `run notes`, and whether you saw a
-   compaction summary (yes / no).
+
+Then end the run as `research_playbook.md` → *Operations message* says. Build its `Read-checks:`
+line from the `Read-check:` lines in `run notes`.
 
 <!-- READ-CHECK: RC-NEWSTOCK-G2W8 -->

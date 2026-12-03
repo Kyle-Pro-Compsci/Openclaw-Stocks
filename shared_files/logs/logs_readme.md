@@ -7,15 +7,14 @@ This file documents the format and rules for all append-only logs in `shared_fil
 ## General Rules
 
 1. Each `.jsonl` file is **one valid JSON object per line**.
-2. Never overwrite existing entries. Only append.
+2. **Add entries only with the `logs` skill**, which fills in `id` and `timestamp`. Never change an
+   entry that is already there; a correction is a new entry, as each log below describes.
 3. **`timestamp` is Shanghai time**, when the entry was written: `YYYY-MM-DDTHH:MM:SS+08:00`.
 4. **`trading_date` is the A-share session the entry is about**, as `YYYY-MM-DD`. For a run before the
    open, that is today's session, not the previous one. If today has no session (a weekend or a
    holiday), use the next session for anything looking ahead, and the last session for anything
    looking back.
 5. **Every entry has a unique `id`:** `<prefix>-<YYYYMMDD>-<NNN>`, using the entry's `trading_date`.
-   The prefixes are `pred`, `out`, `note`, `refl`, `close`, and `evid`. For `NNN`, find the highest number already used
-   in that file for that date and add one, starting at `001`. Never reuse an `id`.
 6. Optional fields may be `null` if unknown.
 7. Linking between logs (predictions → outcomes) uses the field `linked_prediction_id`, carrying
    the `id` of the prediction being evaluated.
@@ -323,4 +322,41 @@ Each line is the record of one weekly review, one entry per week. It is written 
 | state_stamp | string | The state stamp from `market state` at the end of this run |
 | linked_predictions | array | List of prediction IDs referenced |
 | linked_outcomes | array | List of outcome IDs referenced |
+
+---
+
+## run_status.jsonl
+
+One line per run, saying how it went. It is for the user, and for checks that run without the model,
+such as a watchdog. It holds the outcome and pointers, not findings: those stay in `run notes` and
+the reports.
+
+Every run writes one at its end, after its reports and just before its operations message
+(`research playbook` → *Operations message*), which carries the same content. A run that stops at its
+own early check writes one too, with `outcome` `stopped`. A rerun writes its own entry.
+
+**Fields:**
+
+| Field | Type | Description |
+|-------|------|-------------|
+| id | string | Unique identifier, e.g. `run-20250617-001` |
+| timestamp | string | When this was written, at the end of the run, in Shanghai time |
+| trading_date | string | The session the run is about, as in the general rules |
+| run | string | The program's run name, from its `Run name:` line, e.g. `morning` |
+| started | string | What started the run, in a few words: `scheduled`, `user request`, or `rerun` |
+| outcome | string | `complete` — every phase done, nothing failed. `problems` — every phase done, but something in `problems` failed. `stopped` — the program's own early check ended the run, as it says to; this is normal. `incomplete` — the run could not finish every phase |
+| last_phase | string | The last phase finished, as the program names it, e.g. `Phase 8: Report` |
+| problems | array | One plain sentence each: what failed, where, and the exact error text. Failed tools, failed writes, `WARNING:` lines from the `logs` skill, sources the run needed that could not be opened, and anything done differently from the program, with the reason. Empty if none |
+| writes | array | What was written, one short sentence each, e.g. `prediction log: pred-20250617-001 to -003`. Empty if none |
+| sent | array | Each report, where it went, and whether sending failed, e.g. `analysis report: group, user's channel` |
+| next_step | string \| null | What the user should do, if anything, e.g. `Rerun post_close_results.md for 2025-06-17: market closes was not written`. `null` if nothing |
+| compacted | string | Whether the session was compacted: `yes`, `no`, or `unknown` |
+| read_checks | array | The read-check tokens seen this run. Temporary: removed with the tokens |
+| run_notes | string \| null | This run's file in `run notes`, e.g. `morning/2025-06-17.md`. `null` if the program keeps none |
+
+**Example:**
+
+```json
+{"id": "run-20250617-002", "timestamp": "2025-06-17T15:52:00+08:00", "trading_date": "2025-06-17", "run": "post_close", "started": "scheduled", "outcome": "problems", "last_phase": "Phase 8: Report", "problems": ["The 第一财经 close wrap could not be opened: web_fetch returned 403. Causes rest on one wrap."], "writes": ["market outcomes: out-20250617-001 to -003", "market closes: close-20250617-001", "market state: below the header"], "sent": ["post-close report: group, user's channel"], "next_step": null, "compacted": "no", "read_checks": ["RC-AGENTS-R4W9", "RC-POSTCLOSE-J5S8"], "run_notes": "post_close/2025-06-17.md"}
+```
 <!-- READ-CHECK: RC-LOGS-H9V4 -->

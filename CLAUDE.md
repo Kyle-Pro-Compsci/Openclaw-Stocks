@@ -90,6 +90,9 @@ Keeping these separate is a core design goal. Never merge them.
 | Researching one stock and writing its full profile | `workspace-researcher/programs/new_stock_profile.md` |
 | Source quality and credibility | `shared_files/source_guide.md` |
 | JSONL log schemas | `shared_files/logs/logs_readme.md` |
+| Adding to logs and run notes, reading recent entries | `workspace-researcher/skills/logs/SKILL.md` (script: `logs.py`) |
+| What each run tells the user about how it went | `workspace-researcher/research_playbook.md` → *Operations message* |
+| Feishu chat ids, sources reachable without a VPN | `workspace-researcher/TOOLS.md` |
 | Run notes files (naming, how to keep one) | `shared_files/runs/runs_readme.md` |
 | `sectors.md` maintenance | `shared_files/sectors/sectors_readme.md` |
 | Watchlist schema | `shared_files/tracked_stocks/tracked_stocks_readme.md` |
@@ -255,7 +258,9 @@ Scaffolded, not yet run. The immediate goal is the first end-to-end morning rese
 - **New, connected, not yet walked through:** `market_state/` (Item 17 in `research_design.md`)
 - **Outline only:** `programs/weekly_research.md` (weekly baseline run — marked WIP, has open
   questions about where the baseline is stored)
-- **Empty by design:** all six `logs/*.jsonl` (append-only, nothing logged yet)
+- **Empty by design:** all seven `logs/*.jsonl` (append-only, nothing logged yet)
+- **Written and tested here, not yet on the workstation:** the `logs` skill
+  (`workspace-researcher/skills/logs/`), the only way the agent adds to logs and run notes
 - **Needs user input:** `market_calendar.json` has no years yet. Until it does, every weekday is
   treated as a trading day.
 - **Needs user input:** `tracked_stocks.json` is valid but empty `{}` — no watchlist chosen yet.
@@ -274,8 +279,8 @@ a fourth place where rules live and drift out of sync.
 > execute it in order, then read `programs/morning_analysis.md` and execute that. Resolve all shared
 > files through `~/.openclaw/shared_files/paths.json`. Do not skip phases. If a required file is
 > missing or a source is blocked, say so explicitly rather than filling the gap. Send the research
-> report when the research program says to, then the analysis report, ending with the read-check
-> token list and whether the session was compacted.
+> report when the research program says to, then the analysis report, then the operations message.
+> Your final reply is `NO_REPLY`.
 
 **Both files in one prompt, deliberately.** They share a session, so the analysis can build on the
 research directly. The research run also writes its findings and handoff to a per-run `run notes`
@@ -283,7 +288,13 @@ file, so the analysis does not depend on context surviving compaction (see `morn
 *The run notes file*).
 
 **Two reports:** the research report (news digest, no calls) is sent at the end of
-`morning_research.md`; the analysis report (the call, predictions, watchlist) follows.
+`morning_research.md`; the analysis report (the call, predictions, watchlist) follows. Both go to the
+team group. The operations message (how the run went, for the user) goes to the user's channel,
+named in `TOOLS.md`.
+
+**`NO_REPLY`:** everything is sent by the `message` tool, so the job's own final reply has nothing to
+add. Point the job's `--announce` at the user's channel: if a run crashes before its final reply,
+the error lands there and not in the group.
 
 **Timing:** pre-open, Asia/Shanghai (GMT+8). Roughly 07:30–08:30, finishing before the 09:15
 auction. Leave enough margin that a slow search does not push the report past the open.
@@ -321,33 +332,40 @@ Consequences to watch for:
    `paths.json` keys point at files that actually exist.
 3. **Consider hiding `CLAUDE.md`** from the agent — it carries the read-check token registry, which
    the agent could echo without opening anything (see the warning above).
-4. **Add stocks** to `tracked_stocks.json`, which is `{}` today. Until it has entries the stock
+4. **Set up your channel.** Create a Feishu group with only you and the researcher bot, and add its
+   chat id to the group allowlist in `openclaw.json`. @mention the bot there once: the chat id
+   (`oc_…`) then shows in the session key in `agents/researcher/sessions/sessions.json`. Put it in
+   `workspace-researcher/TOOLS.md` under *Feishu chats*, then ask the researcher to send a test line
+   to each chat.
+5. **Add stocks** to `tracked_stocks.json`, which is `{}` today. Until it has entries the stock
    phases do nothing and only the macro/sector half of the run does work. Schema is in
    `tracked_stocks_readme.md`.
-5. **Set the first market state.** `market_state.md` starts with everything `unclear`. With the
+6. **Set the first market state.** `market_state.md` starts with everything `unclear`. With the
    researcher, look up about a year of history for 上证指数, 创业板指 and 科创50 from dated sources,
    agree each trend and its *Would signal a change* conditions, and record them under the file's
    rules.
-6. **Build the profiles.** Run `new_stock_profile.md` once per stock, each in its own session if
+7. **Build the profiles.** Run `new_stock_profile.md` once per stock, each in its own session if
    possible. Supervised and untimed, so that the first morning run is a normal day.
-7. **Run manually once** with the cron prompt above, and check:
+8. **Run manually once** with the cron prompt above, and check:
    - every `paths.json` key resolved, and nothing was read that no phase called for;
-   - appended JSONL validates against `logs_readme.md`, and earlier lines are still there (OpenClaw
-     has no append action — see Item 18 in `research_design.md`);
+   - every log entry and run notes addition went through `logs.py` (the transcript shows the `exec`
+     calls), no `write` touched an existing file, and earlier lines are still there;
    - the run's file is at `runs/morning/<date>.md`, and the folder was created without help;
    - any new `sectors.md` entry matches the readme's format, with no stock-specific detail in it;
    - the report separates facts / interpretation / prediction / uncertainty, and actually commits to
      a view rather than only describing;
-   - the read-check list shows the files you expected — especially **both** `RC-SECRDME-TOP-T8B3`
-     and `RC-SECRDME-END-W5J1`, since TOP without END means a truncated read;
+   - the operations message's read-check list shows the files you expected — especially **both**
+     `RC-SECRDME-TOP-T8B3` and `RC-SECRDME-END-W5J1`, since TOP without END means a truncated read;
    - today's `run notes` file exists, has a section per phase with exact figures and sources, and
      its write candidates match what actually got written;
-   - both reports arrived, and whether the session was compacted.
-8. **Run `post_close_results.md` manually** after that day's close, and check that it scored this
+   - both reports arrived in the team group with no operations detail in them, the operations message
+     arrived in your channel, and `run status` has one entry for the run.
+9. **Run `post_close_results.md` manually** after that day's close, and check that it scored this
    morning's predictions and wrote one `market closes` entry, with its `market_state` reading, and
    that `market_state.md` changed only below its header.
-9. **Then** create the cron jobs. The agent id is `researcher`; a working command shape is in
-   `OPENCLAW_ENVIRONMENT.md` §9.
+10. **Then** create the cron jobs. The agent id is `researcher`; a working command shape is in
+    `OPENCLAW_ENVIRONMENT.md` §9. Point each job's `--announce` at your channel, not the group (see
+    *The morning cron job*).
 
 ## OpenClaw behavior
 
@@ -367,7 +385,9 @@ Keep these in mind when using it:
   workstation. Above the limit, OpenClaw keeps the start and end of the file and replaces the middle
   with an automatic digest on every run, so rules go missing with no warning. Count characters, not
   bytes, after any edit.
-- **There is no append action.** `write` replaces a whole file. See Item 18 in `research_design.md`.
+- **There is no append action.** `write` replaces a whole file. So the agent adds to logs and run
+  notes only through the `logs` skill, and `AGENTS.md` forbids `write` on any file that already
+  exists. See Item 18 in `research_design.md`.
 
 Workstation setup still to do is listed in Item 20 of `research_design.md`.
 
@@ -376,14 +396,20 @@ Workstation setup still to do is listed in Item 20 of `research_design.md`.
 Each needs a live test on the workstation:
 
 - Whether `write` creates missing folders in the installed version. The source of the underlying tool says it
-  does; the run folders rely on it. If the install's `write` does not, the first write to a new
-  folder fails.
+  does. The run folders no longer rely on it (the `logs` skill creates them), but a new stock
+  profile's folder still does.
+- Whether the `logs` skill loads from `workspace-researcher/skills/logs/` and `{baseDir}` resolves
+  to that folder, and whether Chinese text survives `exec` both ways.
 - One real read through a `~/.openclaw/...` path. The code expands `~` correctly, but that is not a
   test.
 - Whether the researcher's own Feishu bot can deliver to the group. So far the researcher has only
   been reached through the main bot.
 - Whether the `message` tool reaches the Feishu group from a cron run, once it is enabled. The docs
-  confirm the mechanism.
+  confirm the mechanism. Also, which the online docs do not say: the name of its text field,
+  whether a Feishu target is the bare `oc_…` id or needs a prefix, and whether it splits a long
+  report (Feishu replies are split at 4,000 characters).
+- Whether a cron job's `--announce` delivers an error when a run fails, and whether `NO_REPLY`
+  suppresses the normal final reply.
 - Which shell `exec` uses on the workstation (PowerShell 7 or 5.1).
 - Which sources the workstation can open without a VPN. The goal is to run in mainland China without
   one. Test with a list of source sites before the first run, and record the results in `TOOLS.md`.
@@ -398,5 +424,5 @@ Each needs a live test on the workstation:
 
 Every append-only log grows forever, and `morning_research.md` Phase 0 reads recent entries from
 several of them every day. `read` is paged from the top of the file, with no "last N lines" option,
-so the plan is to fetch recent entries through `exec` (see Item 18). Rotation or time-partitioned
+so the programs read logs with the `logs` skill's `recent` command, which selects by date. Rotation or time-partitioned
 files (`daily_market_notes_2026-09.jsonl`) can wait until a log actually gets long.

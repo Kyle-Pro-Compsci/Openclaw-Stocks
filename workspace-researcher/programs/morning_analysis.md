@@ -52,7 +52,7 @@ calls will confirm, revise, or reverse.
 it stood *before* this morning's updates — those are the prior positions. The files on disk now
 hold today's updated versions, so they cannot serve as "before".
 
-**Read fresh from the files:**
+**Read fresh from the files.** Read the logs with the `logs` skill's `recent` command.
 
 * `prediction log` — open predictions (those with no outcome yet). Only the last two weeks of
   entries need reading;
@@ -186,7 +186,7 @@ Then **rank all calls by conviction**: say which you would act on first.
 
 ## Phase 5: Log predictions and views
 
-Read `logs readme` before appending — it holds the schema for both logs.
+Read `logs readme` before adding entries — it holds the schema for both logs.
 
 Each call from Phases 2–4 was judged a prediction or a view under *Prediction or view*. Write each
 one once:
@@ -206,11 +206,11 @@ outcome, not a failed run.
 
 ## Phase 6: Report
 
-The analysis report, sent after the research report. Do not repeat the research report's news —
-the team has just read it.
+The analysis report, sent to the team group (`TOOLS.md`) after the research report. Do not repeat
+the research report's news — the team has just read it.
 
 **If the research report was not sent**, check `run notes` → `## Research report`. If it says "not
-sent", put the saved research report first in your final output, then this report.
+sent", send the saved research report to the team group first, then this report.
 
 Open with a 3–5 line summary: the market call and the calls you hold with most conviction. Then:
 
@@ -224,22 +224,20 @@ Open with a 3–5 line summary: the market call and the calls you hold with most
 7. **Watchlist** — what to check during the day, and what would change the view
 8. **Gaps and uncertainty** — blocked sources, unverified claims, stale profiles, what could not be
    established
-9. **File updates** — what this program wrote
 
 Label **facts**, **interpretation**, **prediction**, and **uncertainty** distinctly throughout.
 
 Avoid generic market commentary. If nothing material changed, say so plainly — a quiet morning
 reported honestly is more useful than filler.
 
+Then end the morning run as `research_playbook.md` → *Operations message* says: one `run status`
+entry for the whole run, research and analysis together, then the operations message. Build its
+`Read-checks:` line from the `Read-check:` lines in `run notes`. If you saw a compaction summary, a
+missing token may mean a file's content was summarised away, not that it was never read.
+
 ## Read-check
 
-Record any `READ-CHECK` token you see during this program in the `## Read-checks` section of
-`run notes`, as the research did. Before each phase of this program, re-read that phase's section.
-
-At the end of the report, list every token from the `## Read-checks` section of `run notes` — see
-`research_playbook.md` → *Read-check tokens*.
-
-Then say whether you saw a compaction summary at any point in this session (yes / no). If yes, a
-missing token may mean the file's content was summarised away, not that it was never read.
+Record any `READ-CHECK` token you see during this program in `run notes`, as the research did.
+Before each phase of this program, re-read that phase's section.
 
 <!-- READ-CHECK: RC-ANALYSIS-V7H2 -->

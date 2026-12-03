@@ -90,23 +90,28 @@ cause, what happened at the level, whether it followed through. Anything about t
 view about the future: log it in `prediction log` if it is specific enough to score, otherwise in
 `daily market notes` as a `view` note (see `logs readme`).
 
-### `trading_history.jsonl` entry format
+### `trading_history.jsonl`
 
-One JSON object per line, append-only, oldest first. **Weight recent entries well above older
-ones** — behavior from many months ago is usually irrelevant to how the stock trades today.
+One JSON object per line, oldest first, one entry per notable day. It is append-only, under the
+general rules in `logs readme`.
 
-| Field | Description |
-|---|---|
-| `date` | `YYYY-MM-DD` |
-| `event_types` | One or more of: `limit_up`, `limit_down`, `gap`, `breakout`, `breakdown`, `reversal`, `turnover_spike`, `divergence`. If none fits, use `other` and describe the day in `note` |
-| `price_move` | The day's move, e.g. `"+9.98%"` |
-| `level_context` | The price level the stock was testing that day, and what it did there — e.g. "reached the March high of ¥18.40, closed below it". `null` if no known level was in play |
-| `volume_note` | How turnover compared with its own recent norm |
-| `sector_context` | What the sector did that day — did it lead, follow, or diverge? |
-| `likely_cause` | The catalyst, in a sentence, with its source and date where there is one. `unknown` is acceptable — a guessed cause will later be treated as fact |
-| `cause_basis` | How the cause was established: `sourced` (a dated source, published before the move), `sector` (moved with its sector or theme), `inferred` (plausible, but no direct source), or `unknown` |
-| `follow_through` | What the price did over the next day or two — held, faded, continued |
-| `note` | Anything else worth remembering |
+**Weight recent entries well above older ones** — behavior from many months ago is usually
+irrelevant to how the stock trades today.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| id | string | Unique within this stock's file, e.g. `hist-20250617-001` |
+| timestamp | string | When this was written, in Shanghai time |
+| trading_date | string | The notable day, `YYYY-MM-DD` |
+| event_types | array | One or more of: `limit_up`, `limit_down`, `gap`, `breakout`, `breakdown`, `reversal`, `turnover_spike`, `divergence`. If none fits, use `other` and describe the day in `note` |
+| price_move | string | The day's move, e.g. `"+9.98%"` |
+| level_context | string \| null | The price level the stock was testing that day, and what it did there — e.g. "reached the March high of ¥18.40, closed below it". `null` if no known level was in play |
+| volume_note | string | How turnover compared with its own recent norm |
+| sector_context | string | What the sector did that day — did it lead, follow, or diverge? |
+| likely_cause | string | The catalyst, in a sentence, with its source and date where there is one. `unknown` is acceptable — a guessed cause will later be treated as fact |
+| cause_basis | string | How the cause was established: `sourced` (a dated source, published before the move), `sector` (moved with its sector or theme), `inferred` (plausible, but no direct source), or `unknown` |
+| follow_through | string | What the price did over the next day or two — held, faded, continued |
+| note | string \| null | Anything else worth remembering |
 
 **Does this day qualify?** Record a day if it tells you something about how this stock trades: how
 it reacts at a price level, what kind of news moves it, or whether its big moves hold.

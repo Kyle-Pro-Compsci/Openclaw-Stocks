@@ -32,7 +32,7 @@ This program only proposes. It does not:
 ## Run notes
 
 Keep a `run notes` file following `runs readme`. This run's file is `tuning/<YYYY-MM-DD>.md`. It is
-the only file this program writes.
+the only file this program writes, apart from its `run status` entry at the end.
 
 ## Phase 0: Setup
 
@@ -45,8 +45,8 @@ the only file this program writes.
 
 ## Phase 1: Check each guide
 
-For each guide, use the sessions in `market closes` since it last changed. Read `tracked indices`,
-`market state`, and any readme the guide needs.
+For each guide, use the sessions in `market closes` since it last changed, read with the `logs`
+skill's `recent --since`. Read `tracked indices`, `market state`, and any readme the guide needs.
 
 1. **Count the sessions.** With fewer than 20, write "too early", and look only for a clear failure.
 2. **How often did it fire?** For example: how often each swings level changed, how many episodes were
@@ -81,20 +81,20 @@ Record each decision and its evidence in `run notes`.
 
 ## Phase 3: Write
 
-Nothing is written outside `run notes`. Check that it holds every decision from Phase 2, with its
-evidence.
+Nothing is written outside `run notes` until the `run status` entry at the end. Check that `run
+notes` holds every decision from Phase 2, with its evidence.
 
 ## Phase 4: Report
 
-Send a short report to the Feishu group.
+Send a short report to the user's channel (`TOOLS.md`), not the team group: the proposals are for
+the user to approve.
 
 1. **Proposed changes:** for each one, the guide, what it says now, the proposed change, the evidence,
    and how many past labels it would change. Ask the user to approve or reject each one.
 2. **Kept, and too early:** one line each.
 3. **Gaps:** guides that could not be checked, and why.
 
-At the end, list every token from the `## Read-checks` section of `run notes` (see
-`research_playbook.md` → *Read-check tokens*). Then say whether you saw a compaction summary during
-the run (yes / no).
+Then end the run as `research_playbook.md` → *Operations message* says. Build its `Read-checks:`
+line from the `Read-check:` lines in `run notes`.
 
 <!-- READ-CHECK: RC-TUNING-F3H8 -->
