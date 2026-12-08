@@ -8,8 +8,9 @@ What it is for
 --------------
 OpenClaw's `write` replaces a whole file and it has no append, so one mistake could erase a log.
 This script only ever adds to the end of a file. Before adding, it checks each entry against the
-field table in the log's readme, refuses duplicates, and fills in `id` and `timestamp`. It writes
-everything or nothing, then reads the file back to confirm.
+field table in the log's readme, refuses duplicates, refuses a prediction once its session has
+opened, and fills in `id` and `timestamp`. It writes everything or nothing, then reads the file back
+to confirm. The gate skill (../gate/gate.py) borrows its path and log-reading functions.
 
 Commands
 --------
@@ -25,6 +26,8 @@ Exit codes
 
 Layout of this file, top to bottom
 ----------------------------------
+  now_shanghai     the current Shanghai time (tests can fix it)
+
 Paths
   default_root     the OpenClaw folder, found from where this script sits
   load_paths       reads shared_files/paths.json
@@ -47,7 +50,10 @@ The log file
   without_auto     an entry without id and timestamp, to compare entries
   duplicate_problems
                    the duplicate rules for each log (one outcome per prediction, one close per
-                   session, one history entry per day, and so on)
+                   session, one history entry per day, one prediction per target and horizon, and
+                   so on). Each rule compares fields, not wording
+  hindsight_problem
+                   refuses a prediction once its session has opened (09:15)
   next_id          the next free id number for a prefix and date
   append_bytes     adds text to the end of a file; if the file is locked, waits and retries once,
                    but only if nothing was written the first time
@@ -72,10 +78,11 @@ import re
 import sys
 import time
 import traceback
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, time as clock, timedelta, timezone
 from pathlib import Path
 
 SHANGHAI = timezone(timedelta(hours=8))  # China has no daylight saving time
+MARKET_OPEN = clock(9, 15)  # the opening auction starts; a prediction logged after this has hindsight
 ROOT_PREFIX = "~/.openclaw/"
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 TIMESTAMP_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+08:00$")
@@ -101,6 +108,14 @@ class Refused(Exception):
         super().__init__(problems)
         self.problems = [problems] if isinstance(problems, str) else list(problems)
         self.code = code
+
+
+def now_shanghai() -> datetime:
+    """The current Shanghai time. Tests can fix it with the OPENCLAW_TEST_NOW environment variable."""
+    fixed = os.environ.get("OPENCLAW_TEST_NOW")
+    if fixed:
+        return datetime.fromisoformat(fixed).astimezone(SHANGHAI)
+    return datetime.now(SHANGHAI)
 
 
 # --------------------------------------------------------------------------- paths
@@ -364,20 +379,34 @@ def duplicate_problems(entry, existing, log_name, correction, label) -> list[str
     elif log_name == "prediction_log.jsonl":
         same = [
             e.get("id") for e in same_day
-            if (e.get("target_name"), e.get("horizon"), e.get("predicted_move"))
-            == (entry.get("target_name"), entry.get("horizon"), entry.get("predicted_move"))
+            if (e.get("target_name"), e.get("horizon")) == (entry.get("target_name"), entry.get("horizon"))
         ]
         if same:
             problems.append(
-                f"{label}: a prediction for {entry.get('target_name')}, {entry.get('horizon')}, "
-                f"{entry.get('predicted_move')} on {day} is already logged ({', '.join(map(str, same))}). "
-                "If this is a rerun, do not log it again."
+                f"{label}: a prediction for {entry.get('target_name')}, horizon {entry.get('horizon')}, on {day} "
+                f"is already logged ({', '.join(map(str, same))}). If an earlier attempt wrote it, skip this entry. "
+                "Do not log a second call on the same target and horizon: it would contradict the first."
             )
 
     core = without_auto(entry)
     if not problems and any(without_auto(e) == core for e in existing):
         problems.append(f"{label}: an identical entry is already in the log.")
     return problems
+
+
+def hindsight_problem(entry, log_name, now, label) -> list[str]:
+    """A prediction may only be logged before its session opens. After that it would be scored with
+    hindsight, which would corrupt the record the weekly review learns from."""
+    if log_name != "prediction_log.jsonl" or not valid_date(entry.get("trading_date")):
+        return []
+    opens = datetime.combine(date.fromisoformat(entry["trading_date"]), MARKET_OPEN, tzinfo=SHANGHAI)
+    if now < opens:
+        return []
+    return [
+        f"{label}: predictions for the {entry['trading_date']} session can only be logged before it opens at "
+        f"{MARKET_OPEN:%H:%M}, and it is now {now:%Y-%m-%d %H:%M}. Do not log it: it would be scored with "
+        "hindsight. Say in the report that it was not logged, and why."
+    ]
 
 
 def next_id(prefix: str, day: str, used: set) -> str:
@@ -444,11 +473,13 @@ def cmd_append(args, root, paths) -> int:
     if problems:
         raise Refused(problems)
 
-    now = datetime.now(SHANGHAI).isoformat(timespec="seconds")
+    moment = now_shanghai()
+    now = moment.isoformat(timespec="seconds")
     used = {e.get("id") for e in existing}
     accepted: list[dict] = []
     for n, obj in enumerate(batch, 1):
         label = f"Entry {n}" if len(batch) > 1 else "The entry"
+        problems += hindsight_problem(obj, path.name, moment, label)
         problems += duplicate_problems(obj, existing + accepted, path.name, args.correction, label)
         entry = dict(obj)
         if entry.get("id") is None:
@@ -538,7 +569,7 @@ def cmd_recent(args, root, paths) -> int:
     entries, broken, _, _ = read_log(path)
     since = args.since
     if args.days is not None:
-        since = (datetime.now(SHANGHAI).date() - timedelta(days=args.days)).isoformat()
+        since = (now_shanghai().date() - timedelta(days=args.days)).isoformat()
     chosen = [
         e for e in entries
         if (not since or str(e.get("trading_date", "")) >= since)

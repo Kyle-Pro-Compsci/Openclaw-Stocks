@@ -67,7 +67,7 @@ Every problem is printed on its own `ERROR:` line, and nothing is written.
   `--correction` or `corrects` to get past that: they are only for fixing a wrong entry.
 * **Exit code 2: not the entry's fault**, such as a missing file or a write that could not be
   confirmed. Do not retry, and do not try to repair any file. Keep the entry in `run notes`, put the
-  error in the operations message, and carry on.
+  error in the operations message, and carry on, unless your program says to stop writing.
 
 A `WARNING:` line means the entry was added, but something else needs the user, such as a broken line
 already in the log. Do not try to fix it. Put the warning in the operations message.

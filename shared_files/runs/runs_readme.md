@@ -34,8 +34,8 @@ the earlier program created. If that file is missing, say so in the operations m
 * **Add to the file only with the `logs` skill's `append-notes`.** It creates the file and its
   folder on first use, and never overwrites.
 * **Start the run with a heading** naming the run, the date, and the time it started, unless your
-  program continues a run. If the file already exists (a rerun), this heading marks where the rerun
-  begins.
+  program continues a run. The file is always new: if an earlier attempt left one, the `gate` skill
+  has already moved it aside. Never read a moved-aside `.attempt` file.
 * **At the end of each phase, add that phase's findings**, each with its source name, date, and
   link.
 * **Copy figures exactly** as the source states them. Do not round or paraphrase.

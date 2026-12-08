@@ -39,7 +39,7 @@ This program sets the order of work only.
 
 | Step | Rules |
 |---|---|
-| Which days have a session | `market calendar` (its `_note` explains it) |
+| Which session this run covers, and whether it is already recorded | the `gate` skill, which reads `market calendar` |
 | The figures to record, and their format | `logs readme` → *market_closes.jsonl* |
 | Scoring: verdicts, one outcome per prediction | `logs readme` → *market_outcomes.jsonl* |
 | What `active` and `passive` mean, and the format of `upcoming_events` (the stocks themselves are in `tracked stocks`) | `tracked stocks readme` |
@@ -60,27 +60,22 @@ Phase 7.
 
 ## Phase 0: Setup
 
-1. **Find the session this run covers.** Read `market calendar`. If today is a trading day and it is
-   after 15:00 Shanghai time, the session is today's. Otherwise it is the most recent trading day
-   before today: this is a catch-up run.
-2. **Stop if the session is already recorded.** Read the last few entries of `market closes` with
-   the `logs` skill's `recent` command. If the session already has an entry, end the run as
-   `research_playbook.md` → *Operations message* says, with the outcome `stopped`, and stop. This is
-   what happens when the job fires on a market holiday. Any predictions still due are picked up by
-   the next run.
-3. **Create the `run notes` file**, following `runs readme`. Read `tracked stocks`, `tracked indices`,
-   `market state`, and `logs readme`.
-4. **List the predictions due for scoring.** Read the last two weeks of `prediction log` and
-   `market outcomes`, with `recent`; older predictions have all been settled (see *market_outcomes.jsonl* in
-   `logs readme`). A prediction is due if its `check_date` is on or before this session and it has no
-   outcome yet. Write each one to `run notes` with only its `id`, target, `horizon`, `check_date`,
-   `predicted_move`, and `what_to_check_later`. Leave out the thesis and evidence for now (see
-   Phase 4).
-5. **Note any earlier sessions that have no entry** in `market closes`, for example after the gateway
-   was down for several days. Record only the session from step 1, and list the missing ones in the
+1. **Run the gate** (the `gate` skill, `--run post_close`). If its first line is not `GO`, end the
+   run as `research_playbook.md` → *Operations message* says, with the outcome `stopped` and the
+   gate's reason, and stop. This is what happens when the job fires on a market holiday, or after the
+   session is already recorded.
+
+   Otherwise the gate gives the session this run covers (today's, or an earlier one for a catch-up),
+   the predictions due, the sessions missing from `market closes`, and whether the morning run kept
+   notes for the session. Use these; do not work them out again.
+2. **Create the `run notes` file**, following `runs readme`, and add the gate's facts to it first.
+   Read `tracked stocks`, `tracked indices`, `market state`, and `logs readme`.
+3. **For each prediction the gate lists as due,** read it from `prediction log` with the `logs`
+   skill's `recent` command. Write each one to `run notes` with only its `id`, target, `horizon`,
+   `check_date`, `predicted_move`, and `what_to_check_later`. Leave out the thesis and evidence for
+   now (see Phase 4).
+4. **Record only the gate's session.** Put any missing sessions, and a missing morning run, in the
    operations message.
-6. **Check that the morning run happened:** does `run notes` have `morning/<session date>.md`? If
-   not, say so in the operations message.
 
 ## Phase 1: The market close
 
@@ -239,11 +234,16 @@ This phase comes after scoring, so that no reading of the market colours the ver
 
    `market closes` goes last because it marks the session as done. If the run stops before
    writing it, the next run redoes the session, and step 3 stops anything being written twice.
-5. **Record in `run notes`** what you wrote, and anything you could not write.
+5. **If any write fails with exit code 2, stop writing.** Do not write `market closes`, and do not
+   send the report in Phase 8: go straight to the operations message, with the outcome
+   `incomplete` and the next step "rerun `post_close_results.md`". The rerun redoes the session, and
+   what went through this time is refused as already there.
+6. **Record in `run notes`** what you wrote, and anything you could not write.
 
 ## Phase 8: Report
 
-Send a short report to the team group (`TOOLS.md`). People may be waiting on it, so keep it brief.
+Send a short report to the team group (`TOOLS.md`), only once `market closes` is written. People
+may be waiting on it, so keep it brief.
 
 Open with 2–3 lines: how the market closed, and today's score.
 

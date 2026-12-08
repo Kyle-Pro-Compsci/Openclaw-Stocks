@@ -50,7 +50,10 @@ Phase 4, once the research is finished.
 
 1. Find the exact code, exchange, and current name (股票简称) for the request. If the request
    matches more than one stock, stop and ask which one was meant.
-2. Create the `run notes` file.
+2. Run the gate (the `gate` skill, `--run profile --stock <bare code>`). If its first line is not
+   `GO`, end the run as `research_playbook.md` → *Operations message* says, with the outcome
+   `stopped` and the gate's reason, and stop. Otherwise create the `run notes` file, and add the
+   gate's facts to it first.
 3. Read `tracked stocks`. Note whether the stock is already listed.
 4. Check whether the stock's profile folder exists (folder naming is in `stock profiles readme`):
    * **No folder** — this run creates a new profile.

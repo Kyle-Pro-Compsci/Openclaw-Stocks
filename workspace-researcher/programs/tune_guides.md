@@ -36,7 +36,10 @@ the only file this program writes, apart from its `run status` entry at the end.
 
 ## Phase 0: Setup
 
-1. **Create the `run notes` file**, following `runs readme`.
+1. **Run the gate** (the `gate` skill, `--run tuning`). If its first line is not `GO`, end the run as
+   `research_playbook.md` → *Operations message* says, with the outcome `stopped` and the gate's
+   reason, and stop. Otherwise create the `run notes` file, following `runs readme`, and add the
+   gate's facts to it first.
 2. **Find every starting guide.** Use `exec` to search the readmes in `shared_files` for the words
    `Starting guide`. List each one in `run notes`: the file, the section, and what it decides.
 3. **Find when each guide last changed**, from `git log` on its file through `exec`. For the swings

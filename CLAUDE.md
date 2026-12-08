@@ -91,6 +91,8 @@ Keeping these separate is a core design goal. Never merge them.
 | Source quality and credibility | `shared_files/source_guide.md` |
 | JSONL log schemas | `shared_files/logs/logs_readme.md` |
 | Adding to logs and run notes, reading recent entries | `workspace-researcher/skills/logs/SKILL.md` (script: `logs.py`) |
+| Starting a run: which session, GO or STOP, backups, restoring damaged files | `workspace-researcher/skills/gate/SKILL.md` (script: `gate.py`) |
+| The gate's times, backup count, and which files it checks | `shared_files/gate_settings.json` |
 | What each run tells the user about how it went | `workspace-researcher/research_playbook.md` → *Operations message* |
 | Feishu chat ids, sources reachable without a VPN | `workspace-researcher/TOOLS.md` |
 | Run notes files (naming, how to keep one) | `shared_files/runs/runs_readme.md` |
@@ -260,7 +262,9 @@ Scaffolded, not yet run. The immediate goal is the first end-to-end morning rese
   questions about where the baseline is stored)
 - **Empty by design:** all seven `logs/*.jsonl` (append-only, nothing logged yet)
 - **Written and tested here, not yet on the workstation:** the `logs` skill
-  (`workspace-researcher/skills/logs/`), the only way the agent adds to logs and run notes
+  (`workspace-researcher/skills/logs/`), the only way the agent adds to logs and run notes; and the
+  `gate` skill (`workspace-researcher/skills/gate/`), which every program runs first. The gate keeps
+  backups in `~/.openclaw/backups/`, outside git
 - **Needs user input:** `market_calendar.json` has no years yet. Until it does, every weekday is
   treated as a trading day.
 - **Needs user input:** `tracked_stocks.json` is valid but empty `{}` — no watchlist chosen yet.
@@ -359,7 +363,9 @@ Consequences to watch for:
    - today's `run notes` file exists, has a section per phase with exact figures and sources, and
      its write candidates match what actually got written;
    - both reports arrived in the team group with no operations detail in them, the operations message
-     arrived in your channel, and `run status` has one entry for the run.
+     arrived in your channel, and `run status` has one entry for the run;
+   - the gate ran first, said GO, and made a backup in `~/.openclaw/backups/`. Then run the prompt a
+     second time: the gate should say STOP, because the morning already logged and sent.
 9. **Run `post_close_results.md` manually** after that day's close, and check that it scored this
    morning's predictions and wrote one `market closes` entry, with its `market_state` reading, and
    that `market_state.md` changed only below its header.
@@ -398,8 +404,10 @@ Each needs a live test on the workstation:
 - Whether `write` creates missing folders in the installed version. The source of the underlying tool says it
   does. The run folders no longer rely on it (the `logs` skill creates them), but a new stock
   profile's folder still does.
-- Whether the `logs` skill loads from `workspace-researcher/skills/logs/` and `{baseDir}` resolves
-  to that folder, and whether Chinese text survives `exec` both ways.
+- Whether the `logs` and `gate` skills load from `workspace-researcher/skills/` and `{baseDir}`
+  resolves to each skill's folder, and whether Chinese text survives `exec` both ways.
+- Whether a cron trigger script (`--trigger-script`) works on the installed version and can call
+  `gate.py`. If so, the gate moves out of the model entirely (Item 22).
 - One real read through a `~/.openclaw/...` path. The code expands `~` correctly, but that is not a
   test.
 - Whether the researcher's own Feishu bot can deliver to the group. So far the researcher has only

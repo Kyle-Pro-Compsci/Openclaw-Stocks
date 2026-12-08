@@ -78,7 +78,12 @@ Format:
 
 ## Phase 0: Setup and recent-state check
 
-Create today's `run notes` file (see *The run notes file* above).
+**Run the gate first** (the `gate` skill, `--run morning`). If its first line is not `GO`, end the run
+as `research_playbook.md` → *Operations message* says, with the outcome `stopped` and the gate's
+reason, and stop. Do not go on to `morning_analysis.md`.
+
+Otherwise create today's `run notes` file (see *The run notes file* above), and add the gate's facts
+to it first.
 
 Read `learned research lessons`, `user research priorities`, and `market state`.
 

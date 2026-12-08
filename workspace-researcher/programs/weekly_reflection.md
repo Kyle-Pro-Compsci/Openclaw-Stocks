@@ -38,7 +38,7 @@ This program does not:
 | Trend, episodes, consensus, weekly view, state stamp | `market state readme` |
 | Independent judgment | `research_playbook.md` → *Self Thinking* |
 | Sources, for any search | `source guide` |
-| Trading days | `market calendar` (its `_note` explains it) |
+| Which week this run covers, and whether it is already reviewed | the `gate` skill, which reads `market calendar` |
 
 ## Run notes
 
@@ -49,13 +49,12 @@ Work in Phases 1–7 and record everything in `run notes`. Change the shared fil
 
 ## Phase 0: Setup
 
-1. **Find the week.** It is the most recent week whose sessions are all over, going by
-   `market calendar`. Note its first and last session.
-2. **Stop if it is already done.** If `weekly reflections` has an entry with that last session as its
-   `trading_date`, end the run as `research_playbook.md` → *Operations message* says, with the
-   outcome `stopped`, and stop.
-3. **Create the `run notes` file.** Read `logs readme`.
-4. **Read the week.** Read the logs with the `logs` skill's `recent` command, using `--since` and
+1. **Run the gate** (the `gate` skill, `--run weekly_reflection`). If its first line is not `GO`, end
+   the run as `research_playbook.md` → *Operations message* says, with the outcome `stopped` and the
+   gate's reason, and stop. Otherwise it gives the week: the most recent one whose sessions are all
+   over, with its first and last session.
+2. **Create the `run notes` file,** and add the gate's facts to it first. Read `logs readme`.
+3. **Read the week.** Read the logs with the `logs` skill's `recent` command, using `--since` and
    `--until` for the week's first and last session.
    * `prediction log` and `market outcomes` — every prediction with a `check_date` in the week, and
      its outcome;
@@ -67,7 +66,7 @@ Work in Phases 1–7 and record everything in `run notes`. Change the shared fil
    * for each `active` stock, and each `passive` stock that had a notable day this week:
      `stock_profile.json`, and the week's entries in its `trading_history.jsonl`;
    * `run status` — how each of the week's runs went.
-5. **Note what is missing:** sessions with no `market closes` entry, and predictions that were due but
+4. **Note what is missing:** sessions with no `market closes` entry, and predictions that were due but
    have no outcome. These are findings too.
 
 ## Phase 1: Score the week
@@ -213,12 +212,15 @@ note a candidate to mark it. If there are more than about 30 valid lessons, note
    5. **`learned research lessons`** — the candidates from Phase 7, as its header describes.
    6. **`weekly reflections`, last** — one entry for the week, including the weekly view, the weekly
       consensus, and the state stamp. It marks the week as done.
-4. **Record in `run notes`** what you wrote, and anything you could not write.
+4. **If any write fails with exit code 2, stop writing.** Do not write `weekly reflections`, and do
+   not send the report in Phase 9: go straight to the operations message, with the outcome
+   `incomplete` and the next step "rerun `weekly_reflection.md`".
+5. **Record in `run notes`** what you wrote, and anything you could not write.
 
 ## Phase 9: Report
 
-Send a report to the team group (`TOOLS.md`). Open with 3–4 lines: the week's score, and the most
-useful thing learned.
+Send a report to the team group (`TOOLS.md`), only once `weekly reflections` is written. Open with
+3–4 lines: the week's score, and the most useful thing learned.
 
 1. **Score** — the grid from Phase 1 with its counts, and the calls in each box.
 2. **Why** — what made the sound hits work, what the misses had in common, and what would have helped.

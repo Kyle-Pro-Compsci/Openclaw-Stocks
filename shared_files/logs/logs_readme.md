@@ -26,6 +26,9 @@ This file documents the format and rules for all append-only logs in `shared_fil
 Each line is one prediction, about any target type. Broader calls that cannot be scored are `view`
 notes in `daily market notes`.
 
+A prediction can only be logged before its session opens at 09:15, and only one per target and
+horizon each session. The `logs` skill refuses anything else.
+
 **Purpose**
 
 After a stock market prediction is made, it is recorded here to be reviewed later, so the focus is on context, reasoning, and result.

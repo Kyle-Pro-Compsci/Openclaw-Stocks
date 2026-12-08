@@ -1,0 +1,17 @@
+{
+  "_note": "Read by the gate skill (workspace-researcher/skills/gate/gate.py), which starts every program run. Change only when the user asks. Times are Shanghai time, HH:MM. morning_cutoff: a morning run that starts at or after this time is skipped, since it could not log its predictions before the 09:15 open. close_time: from this time on a trading day, the post-close run covers today's session; before it, the previous one. snapshots_to_keep: how many backups of the edited files to keep in ~/.openclaw/backups/, outside git. snapshot_keys: the paths.json keys of the files that are checked, backed up, and restored if damaged; logs are not included, since they are only ever added to.",
+  "morning_cutoff": "08:45",
+  "close_time": "15:00",
+  "snapshots_to_keep": 30,
+  "snapshot_keys": [
+    "sectors",
+    "market state",
+    "tracked indices",
+    "market notebook",
+    "learned research lessons",
+    "user research priorities",
+    "tracked stocks",
+    "market calendar",
+    "stock profiles"
+  ]
+}

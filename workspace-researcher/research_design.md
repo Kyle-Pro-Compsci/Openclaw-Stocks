@@ -879,19 +879,14 @@ Still to do: the workstation checks in `CLAUDE.md` → *Still unverified*.
 
 **Recovery after a failed write:**
 
-* The run still sends its report, keeps the entries in `run notes`, and puts the failure in its
-  operations message (Item 29), with the next step for the user.
-* The user fixes the cause, then reruns the same program for the same day. Duplicate refusal makes a
-  rerun safe: what was written is skipped, and the rest is added. The post-close run treats it as a
-  catch-up for the same session, because `market closes` is written last. The weekend run works the
-  same way, with `weekly reflections`.
-* **Starting a rerun (decided 2026-12-04):** by hand, either `openclaw cron run <job id>` on the
-  workstation, or a message to the researcher. The programs have no rerun rule, so the team group is
-  not sent the report twice only if the message says so: "Rerun `post_close_results.md` for
-  2026-12-08. Send the report to my channel instead of the group."
-* Morning predictions are not logged after the open, since they would be scored with hindsight. The
-  morning report already shows them, so the gap is in scoring only.
-* A run that sends nothing at all is the watchdog's job (Item 22).
+*Replaced on 2026-12-08 by the outcome of Item 30 (the rerun review), which has the current design.*
+In short: on exit code 2 the post-close and weekend runs stop writing, skip their done marker and
+their report, and send only the operations message. A rerun, started by hand (`openclaw cron run
+<job id>` or a message to the researcher), then redoes the run; the `gate` skill sets up a fresh run
+notes file, and the `logs` skill refuses what went through the first time. The free-text "send the
+report to my channel instead" message decided on 2026-12-04 was dropped: a missing marker now means
+the report was never sent. A morning run is never repeated, and the `logs` skill refuses predictions
+after the open. A run that sends nothing at all is the watchdog's job (Item 22).
 
 **Automatic repair (the user's idea, 2026-12-02), for later:** something that fixes a broken log when
 the user is not there, keeping a backup to compare against. Proposed as a `repair` command in the same
@@ -915,6 +910,12 @@ The user asked (2026-12-03) whether the agent could then "handle it". Proposed:
 * Reading another run's notes is an exception to `runs readme`, allowed for repairs only.
 * **Supervised first:** for the first few cases, the agent proposes what it would re-add and from
   where, and the user approves. Unattended once it has proven reliable. A small first test of Item 28.
+
+**Update (2026-12-08):** the user's goal, keeping the system running when nobody is there, is now
+mostly met without the agent. A broken log line blocks nothing, and a damaged edited file is restored
+by the `gate` skill from its last good backup (Item 30). The independent review (Item 30) advised
+against the agent repairing logs at all. The user wants a last-ditch backup kept in mind anyway, so
+this stays here for later, if the run status log shows lost log entries in practice.
 
 ### 19. Safety protocols for the workstation
 
@@ -1081,6 +1082,13 @@ To check: which language trigger scripts must be written in (the docs' example i
 manual `automations run` skips the gate unless given `--due`; and that jobs cannot start other jobs.
 This is the second iteration, after the first run.
 
+**Update (2026-12-08):** the gate's logic is built, as the `gate` skill (`gate.py`, Item 30). For now
+each program runs it in Phase 0. Once trigger scripts are confirmed on the workstation, a small
+trigger script calls `gate.py` and turns its answer into `{ fire, message }`: GO fires with the facts
+as the message, and STOP skips the run with no model call. Then the Phase 0 call is only the fallback
+for runs that bypass the trigger, such as a manual run without `--due` or a profile asked for in chat.
+A skipped run sends no operations message, so the watchdog has to report the STOP reason.
+
 ### 23. Looking into a news event on request
 
 **The user's idea (2026-11-24):** when major news breaks between runs, people will want to tell the
@@ -1101,6 +1109,22 @@ Draft: an `event_research.md` program, `Run name: event`, with the event as its 
 
 To settle: whether it may log predictions, since the horizons start from a session; what happens if a
 scheduled run is in progress; and who in the group may start one (Item 19, safety protocols).
+
+**Free-form questions at any time (the user, 2026-12-08).** The user wants to talk to the agent
+whenever they like, not only through scheduled runs. Examples: "how do you think this stock will go
+over the next 5 days?", or "what are the main forces behind this stock?". The agent would answer from
+the profiles, logs and market state, and search further where needed. This widens this item from news
+events to any question. To settle along with the points above:
+
+* **The morning gate counts any entry for the day.** `gate.py` stops the morning run if *any*
+  prediction or note is logged for that session. So an answer logged the evening before for the next
+  session, or before about 07:30 on the day, would stop that morning's run. The likely fix: the gate
+  counts only entries the morning run wrote, for example through a `run` field that the `logs` skill
+  fills in.
+* **Is an answer a logged prediction?** A 5-day call can be checked, so logging it would feed the
+  scoring. But it would then fall under the 09:15 rule and the one-call-per-target-and-horizon rule,
+  and it could clash with the morning's call on the same stock.
+* **May an answer change data files** (a profile, `sectors.md`), or only reply?
 
 ### 24. Modular programs
 
@@ -1234,56 +1258,62 @@ unverified*. If the second chat fails, the `run status` log alone still works. N
 only sees that log once the workstation commits and pushes, which is one more reason for the message
 or the watchdog's summary.
 
-### 30. Review the rerun system — after the first few weeks of runs
+### 30. The rerun system — reviewed and rebuilt (2026-12-08)
 
-**The user's request (2026-12-04):** step back and review the whole way reruns are handled. Is it
-the best answer to the problem, and what else could do the job?
+**The user's request (2026-12-04):** step back and review the whole way reruns are handled, with an
+independent second opinion, since the user worried it was the wrong path from the start.
 
 **The problem.** A run can stop partway: a crash, a failed write, the gateway going down, a session
-cut short. Some files are then written and others are not. Running it again has to finish the job
-without writing anything twice, and without sending the team a second report.
+cut short. Cron also replays missed jobs after a gateway restart. Some files are then written and
+others are not. Recovery has to finish the job without writing anything twice, without sending the
+team a second or partial report, and without logging a prediction after the open. The costs, worst
+first: a prediction scored with hindsight (it corrupts the record the weekly review learns from), a
+damaged edited file, a duplicate report, duplicate entries, a missed run.
 
-**What is in place (2026-12-04):**
+**The review.** Both reviews (the maintainer session's and an independent agent's, 2026-12-04) found
+the approach sound in its core: logs that only take additions and refuse duplicates in code, and a
+done marker written last. Resuming from a phase was rejected as a mode. The all-or-nothing write step
+was judged the strongest design, but not worth building until `run status` shows runs dying inside
+their write phase. The independent review found five gaps the first pass missed: the no-predictions-
+after-the-open rule lived only in this file; a failed write still led to the done marker, so the
+rerun stopped at Phase 0 and the missing writes were never made; a rerun could log a contradicting
+prediction; a rerun read the failed attempt's notes; and a morning rerun took the first attempt's
+edits as its "prior positions".
 
-* **"Done" markers, written last.** `market closes` for the post-close run and `weekly reflections`
-  for the weekend run. Each program's Phase 0 stops if its marker is already there.
-* **Duplicate refusal in `logs.py`.** It refuses a second outcome for a prediction, a second close
-  for a session, a second summary note, a second history entry for a day, a repeated prediction, and
-  an identical entry. A refusal means "already written: skip it", never a reason for `--correction`.
-* **"Check before each write"** for the files the skill does not cover: `market state`, the
-  notebook, profiles, and lessons.
-* **Run notes:** each run starts with a dated heading, so a rerun simply starts a new section.
-  `run status` records `started: rerun`.
-* **Reruns are started by hand** (Item 18 → *Starting a rerun*), and the message says where the
-  report goes. The programs have no rerun rule of their own.
-* Morning predictions are not logged after the open.
+**Built (2026-12-08):**
 
-**Where the files say "if you find this, it is a rerun" (2026-12-04).** To rebuild this list, search
-for `rerun`, `already`, `stopped partway`, and `catch-up`.
+* **The `gate` skill** (`workspace-researcher/skills/gate/`). Every program runs it first. It
+  checks the shared files and restores a damaged one from the last good backup; decides GO or STOP
+  (for the morning: no session, past the cutoff, or anything already logged or sent; for post-close
+  and the weekend: the done marker); works out the session or week; backs up the edited files to
+  `~/.openclaw/backups/`; and moves an earlier attempt's run notes aside. Settings are in
+  `gate settings`. Tested on the home PC (37 tests).
+* **In `logs.py`:** predictions refused from 09:15 on their session; one prediction per session,
+  target, and horizon.
+* **In the post-close and weekend write phases:** on exit code 2, stop writing, skip the done marker
+  and the report, and send only the operations message. The team report goes out only after the done
+  marker, so a missing marker means the report was never sent, and a rerun reports normally.
+* **Removed:** the dated-heading rerun rule in `runs_readme.md`, and the "send the report to my
+  channel instead" rerun message.
+* **A morning run is never repeated** once it has logged or sent anything. The next morning covers
+  what was missed.
 
-* `post_close_results.md` — Phase 0 step 2 (stop if the session is recorded), Phase 7 step 3;
-* `weekly_reflection.md` — Phase 0 step 2, Phase 8 step 2;
-* `runs_readme.md` — the start heading;
-* `logs/SKILL.md` — "If it says the entry is already there"; and the duplicate messages in `logs.py`;
-* `logs_readme.md` — `run status` (`started`, `next_step`), the `corrects` field in `market closes`,
-  and corrections in `market outcomes`.
+**Later:**
 
-**A gap already visible:** the morning run has no done marker and no early stop. A rerun would
-re-add `daily market notes` observations whose wording differs, since only identical entries are
-refused. Repeated predictions are caught.
+* Move the gate into a cron trigger script once trigger scripts are confirmed (Item 22).
+* Give the lines added to markdown files keys, such as the date and run at the start of each
+  *Changes* line in `market state`, or turn *Changes* into a log. Today "is it already there" is
+  still the model's judgement for those files.
+* A second cron slot for post-close and the weekend (for example 15:30 and 19:30), which the gate
+  skips if the first finished, so most transient failures heal with nobody there.
+* The all-or-nothing write step, for the weekend run first, if `run status` shows deaths inside write
+  phases.
+* Check whether OpenClaw already stops two copies of one job overlapping, before building any lock.
 
-**Other approaches to weigh:**
-
-* **Decide outside the model.** The gate script from Item 22 (a scheduling gate and watchdog) works
-  out "fresh run, rerun, or nothing to do" and passes the facts in, so no program needs the checks.
-* **Resume instead of redo.** Each phase writes a "Phase N done" line to `run notes`, and a rerun
-  starts after the last finished phase.
-* **One write step, all or nothing.** Every program collects its writes in `run notes`, and a single
-  script applies them all at the end. A run then writes everything or nothing, which removes most
-  "is it already there" checks. The largest change.
-* **Never rerun.** Let the next scheduled run catch up, and accept the occasional missing day.
-
-Decide with evidence: `run status` will show how often runs actually stop partway, and where.
+**Where the files handle reruns (2026-12-08).** To rebuild this list, search for `gate`, `rerun`,
+`already`, `stopped partway`, and `exit code 2`: every program's Phase 0; post-close Phase 7 steps 3
+and 5; weekend Phase 8 steps 2 and 4; `runs_readme.md` → the start heading; `logs/SKILL.md` → "If it
+says the entry is already there"; and the duplicate rules in `logs.py`.
 
 ### 31. Brief for a maintenance session on the workstation — when the user says
 
