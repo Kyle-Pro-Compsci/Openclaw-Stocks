@@ -236,8 +236,8 @@ again. The morning runs read the last few sessions; `weekly_reflection.md` reads
 | timestamp | string | When this was written, in Shanghai time |
 | trading_date | string | The session these figures are from |
 | indices | array | One object per index in `tracked indices`, plus any other the run needed: `{ "name", "code", "open", "high", "low", "close", "change_pct" }` |
-| market | object | `{ "turnover_yi", "advancers", "decliners", "limit_up", "limit_down" }` |
-| sectors | array | One object per sector: `{ "name", "index_used", "change_pct", "note" }`. Every sector in `sectors.md`, plus the day's three strongest and three weakest |
+| market | object | `{ "turnover_yi", "advancers", "decliners", "unchanged", "limit_up", "limit_down", "failed_limit_up", "highest_streak", "limit_up_by_industry" }`. `failed_limit_up` counts stocks that reached the limit but did not hold it (炸板). `highest_streak` is the longest run of daily limit-ups (连板高度). `limit_up_by_industry` lists each industry with at least two limit-ups, as `{ "industry", "count" }`, in 东方财富's names, which it sometimes cuts short |
+| sectors | array | One object per active sector in `sectors.md`: `{ "name", "index_used", "change_pct", "advancers", "decliners", "note" }`. `index_used` is the sector's price board, with its code. `advancers` and `decliners` count the board's stocks |
 | stocks | array | One object per `active` and `passive` stock: `{ "code", "name", "tracking", "open", "high", "low", "close", "change_pct", "turnover_yi", "turnover_rate", "notable" }` |
 | market_state | object | The day's reading, as written to `market state`: `{ "swings", "consensus", "working_hypothesis" }`. `swings` maps each index with a row there to `calm`, `normal`, or `turbulent`. `consensus` is `{ "their_words", "agreement", "summary", "quotes" }`, with `quotes` as `[{ "source", "date", "quote" }]`. If fewer than two sources were found, `agreement` is `not found` and the other consensus fields are `null`. Kept here so the three views can be compared over time |
 | sources | array | Where the figures came from, with dates |
@@ -268,8 +268,8 @@ as done. To correct an entry, append a new one with the same `trading_date`, and
   "timestamp": "2025-06-17T15:38:00+08:00",
   "trading_date": "2025-06-17",
   "indices": [{"name": "上证指数", "code": "000001.SH", "open": 3385.12, "high": 3408.9, "low": 3379.55, "close": 3401.48, "change_pct": 0.42}],
-  "market": {"turnover_yi": 11200, "advancers": 3105, "decliners": 1987, "limit_up": 68, "limit_down": 4},
-  "sectors": [{"name": "半导体", "index_used": "申万半导体", "change_pct": 1.84, "note": "led by equipment names"}],
+  "market": {"turnover_yi": 11200, "advancers": 3105, "decliners": 1987, "unchanged": 142, "limit_up": 68, "limit_down": 4, "failed_limit_up": 21, "highest_streak": 5, "limit_up_by_industry": [{"industry": "半导体", "count": 9}]},
+  "sectors": [{"name": "半导体", "index_used": "东方财富 半导体 (BK1036)", "change_pct": 1.84, "advancers": 132, "decliners": 51, "note": "led by equipment names"}],
   "stocks": [{"code": "688776.SH", "name": "国光电气", "tracking": "active", "open": 61.2, "high": 63.4, "low": 60.95, "close": 63.05, "change_pct": 2.91, "turnover_yi": 3.4, "turnover_rate": 2.1, "notable": false}],
   "market_state": {"swings": {"上证指数": "normal"}, "consensus": {"their_words": "震荡", "agreement": "most agree", "summary": "Both wraps describe a market moving sideways, with turnover too low to start a rally.", "quotes": [{"source": "证券时报", "date": "2025-06-17", "quote": "<exact words from the wrap>"}, {"source": "第一财经", "date": "2025-06-17", "quote": "<exact words from the wrap>"}]}, "working_hypothesis": "Money is waiting for policy news before committing."},
   "sources": ["东方财富, 2025-06-17 15:35"],

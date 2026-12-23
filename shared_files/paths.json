@@ -15,6 +15,10 @@
         "path": "~/.openclaw/shared_files/stock_profiles/",
         "description": "Directory of cached per-stock research. One folder per stock, named by bare exchange code. Read stock profiles readme first."
     },
+    "notable days": {
+        "path": "~/.openclaw/shared_files/stock_profiles/notable_days.json",
+        "description": "The figures in the notable-day starting guide: share of the daily limit, turnover multiple, and how many sessions count as recent. Read by the market data skill. Change only when the user asks."
+    },
     "stock profile template": {
         "path": "~/.openclaw/shared_files/stock_profiles/_templates/stock_profile_template.json",
         "description": "Template for stock_profile.json - the cover page read first for any stock-specific task."
@@ -114,5 +118,9 @@
     "scratch": {
         "path": "~/.openclaw/tmp/",
         "description": "Scratch folder for files handed to skills, such as a log entry before the logs skill adds it. Not kept in git. Files here may be overwritten."
+    },
+    "market cache": {
+        "path": "~/.openclaw/cache/market/",
+        "description": "Daily price bars saved by the market data skill, used only until market closes has enough sessions. Not kept in git. Only the skill's script reads or writes it."
     }
 }

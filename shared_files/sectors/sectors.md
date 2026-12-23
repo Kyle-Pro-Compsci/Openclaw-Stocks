@@ -21,6 +21,7 @@ on it.
 
 ### Current sector state
 - Status: active
+- Price board: TODO — first run
 - Current view: TODO — first run
 - Heat status: unclear
 - Stage: unclear
@@ -55,6 +56,7 @@ on it.
 
 ### Current sector state
 - Status: active
+- Price board: TODO — first run
 - Current view: TODO — first run
 - Heat status: unclear
 - Stage: unclear
@@ -89,6 +91,7 @@ on it.
 
 ### Current sector state
 - Status: active
+- Price board: TODO — first run
 - Current view: TODO — first run
 - Heat status: unclear
 - Stage: unclear
@@ -123,6 +126,7 @@ on it.
 
 ### Current sector state
 - Status: active
+- Price board: TODO — first run
 - Current view: TODO — first run
 - Heat status: unclear
 - Stage: unclear

@@ -24,6 +24,18 @@
             "code": "000688.SH",
             "in_market_state": true,
             "swings": { "turbulent_move_pct": 3, "calm_move_pct": 1.5 }
+        },
+        {
+            "name": "上证50",
+            "code": "000016.SH",
+            "in_market_state": false,
+            "swings": null
+        },
+        {
+            "name": "中证1000",
+            "code": "000852.SH",
+            "in_market_state": false,
+            "swings": null
         }
     ]
 }

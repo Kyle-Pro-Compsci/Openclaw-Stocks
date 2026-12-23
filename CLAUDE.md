@@ -265,8 +265,8 @@ Scaffolded, not yet run. The immediate goal is the first end-to-end morning rese
   (`workspace-researcher/skills/logs/`), the only way the agent adds to logs and run notes; and the
   `gate` skill (`workspace-researcher/skills/gate/`), which every program runs first. The gate keeps
   backups in `~/.openclaw/backups/`, outside git
-- **Needs user input:** `market_calendar.json` has no years yet. Until it does, every weekday is
-  treated as a trading day.
+- **Needs checking in late December:** `market_calendar.json` has 2026 and 2027. 2027 is provisional,
+  from the State Council's notice, until the exchanges publish theirs.
 - **Needs user input:** `tracked_stocks.json` is valid but empty `{}` — no watchlist chosen yet.
   Until it has entries, the morning run's stock phases are no-ops and only the macro/sector half
   does work.

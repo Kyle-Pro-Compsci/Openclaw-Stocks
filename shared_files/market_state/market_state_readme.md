@@ -65,8 +65,8 @@ For each index:
 * Change a trend only when its *Would signal a change* conditions are met, or the index has moved 20%
   or more from its last turning point.
 
-Take the figures from `market closes`. Where it does not go back far enough, use dated index history
-from a source rated in `source guide`, and say which.
+Take the figures from the `market` skill's `index-history` command: about a year of weekly closes for
+each index, its turning points, and the move since the last one.
 
 **Possible trend change.** A run that sees only the latest sessions may not change a trend. If the
 figures suggest one is wrong, it sets *Possible trend change* to the index, the date, and what it saw.
@@ -77,16 +77,14 @@ The next weekly review decides, then resets it to `none`.
 For each index: `calm`, `normal`, or `turbulent`, judged against that index's own figures in
 `tracked indices`, since some indices naturally move more than others.
 
-**Starting guide**, until a script does this calculation:
+**Starting guide**, which the `market` skill's `close` command applies after each session:
 
 * `turbulent`: in the last five sessions, at least two where the index moved `turbulent_move_pct` or
   more, in either direction.
 * `calm`: in the last ten sessions, none where it moved `calm_move_pct` or more.
 * `normal`: anything else.
 
-Set it each session, and copy it into that session's `market closes` entry. While `market closes` has
-fewer than ten sessions, take the missing daily moves from dated index history, as for the trend, and
-say which source you used.
+Set it each session from the command's reading. The draft `market closes` entry already has it.
 
 ## Episodes
 

@@ -1,6 +1,28 @@
 {
   "_note": "Weekdays when the Shanghai and Shenzhen exchanges are closed, listed by year as YYYY-MM-DD. Weekends are always closed and are not listed, including weekend days that are official make-up working days (调休). Any weekday not listed is a trading day. The user fills in each year from the exchanges' holiday notice, which usually comes out in December. If the current year is missing, say so in the report and treat every weekday as a trading day.",
-  "closed_weekdays": {},
-  "source": "",
-  "last_updated": ""
+  "closed_weekdays": {
+    "2026": [
+      "2026-01-01", "2026-01-02",
+      "2026-02-16", "2026-02-17", "2026-02-18", "2026-02-19", "2026-02-20", "2026-02-23",
+      "2026-04-06",
+      "2026-05-01", "2026-05-04", "2026-05-05",
+      "2026-06-19",
+      "2026-09-25",
+      "2026-10-01", "2026-10-02", "2026-10-05", "2026-10-06", "2026-10-07"
+    ],
+    "2027": [
+      "2027-01-01",
+      "2027-02-05", "2027-02-08", "2027-02-09", "2027-02-10", "2027-02-11", "2027-02-12",
+      "2027-04-05",
+      "2027-05-03", "2027-05-04", "2027-05-05",
+      "2027-06-09",
+      "2027-09-15",
+      "2027-10-01", "2027-10-04", "2027-10-05", "2027-10-06", "2027-10-07"
+    ]
+  },
+  "source": {
+    "2026": "Shanghai Stock Exchange, 关于上海证券交易所2026年部分节假日休市安排的通知 (上证公告〔2025〕45号, 2025-12-22), agreeing with the State Council's 2026 holiday notice.",
+    "2027": "Provisional: the State Council's 2027 holiday notice only (国务院办公厅关于2027年部分节假日安排的通知, 2026-11-05). The exchanges' 2027 notice was not yet out on 2026-12-09. Check against it when it comes out, usually in late December."
+  },
+  "last_updated": "2026-12-09"
 }

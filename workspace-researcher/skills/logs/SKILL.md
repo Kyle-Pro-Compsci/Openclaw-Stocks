@@ -1,6 +1,6 @@
 ---
 name: logs
-description: Add entries to the append-only logs (prediction log, market outcomes, daily market notes, market closes, notebook evidence, weekly reflections, run status, and each stock's trading_history.jsonl) and to run notes, and read recent log entries by date. Use it for every log entry and every run notes addition. Never use write on a log or on an existing run notes file.
+description: The only way to add to a log or to run notes, and to read recent log entries. Never use write on a log or an existing run notes file.
 ---
 
 # Logs

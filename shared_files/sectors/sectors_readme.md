@@ -74,7 +74,8 @@ A sector gets an entry through one of three routes:
 
 A single day's headline is not enough on its own.
 
-A new entry may start thin: fill what the research established, and leave the rest `TODO`.
+A new entry may start thin: fill what the research established, and leave the rest `TODO`. Choose its
+price board straight away (see *Field guidance*).
 
 ## Sector names
 
@@ -115,6 +116,7 @@ Each sector should use this structure:
 
 ### Current sector state
 - Status: active
+- Price board:
 - Current view:
 - Heat status:
 - Stage:
@@ -155,6 +157,28 @@ fits well, pick the closest and explain the difference in *Current view*.
 ### Status
 
 `active` or `inactive`. See *Inactive sectors*.
+
+### Price board
+
+The 东方财富 (Eastmoney) board whose figures stand for this sector after each close. Write its name and
+code: `- Price board: 半导体 (BK1036)`.
+
+If an active entry has no board yet, or the last `market closes` entry says Eastmoney no longer has it,
+the next morning run chooses one. List the candidates with the `market` skill's `board` command, then
+choose one that passes these checks:
+
+1. **Same meaning.** Its name covers what this entry covers: not one small part of it, and not
+   something much wider.
+2. **It holds the sector's tracked stocks**, which the command shows. If one is missing, either the
+   board is too narrow or that stock is filed under the wrong sector. Find out which.
+3. **At least 10 stocks**, so that one stock cannot move it alone.
+
+Industry boards and concept boards (概念) are both fine. If two pass, take the one that holds more of the
+tracked stocks. If none passes, write `none fits`, with the date.
+
+Keep the board once it is chosen, since changing it breaks the comparison with earlier sessions. When you
+choose or change one, give the board and the reason in that run's operations message, so the user can
+object.
 
 ### Heat status
 

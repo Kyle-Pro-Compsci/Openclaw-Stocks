@@ -1,0 +1,6 @@
+{
+    "_note": "The figures in the notable-day starting guide (stock_profiles_readme.md, 'Does this day qualify?'). The market data skill's script checks each day against them, and the agent uses the same figures when it judges a day by hand. Change only when the user asks, or through tune_guides.md.",
+    "move_share_of_limit": 0.7,
+    "turnover_multiple": 2.0,
+    "comparison_sessions": 20
+}

@@ -118,11 +118,14 @@ it reacts at a price level, what kind of news moves it, or whether its big moves
 
 **Starting guide.** These days usually qualify:
 
-- a move of roughly 70% of the stock's daily limit or more (about 7% on the main board, 14% on
-  ChiNext/STAR), or a limit-up / limit-down;
-- turnover well above its recent norm;
+- a move of 70% of the stock's daily limit or more (7% on the main board, 14% on ChiNext/STAR), or a
+  limit-up / limit-down;
+- turnover at least twice its average over the last 20 sessions;
 - a break above or below a known level;
 - a sharp divergence from its sector.
+
+The `market` skill checks the first two, using the figures in `notable days`. The last two are yours to
+judge.
 
 These guides are not a gate, and will be tuned after real runs. Record a day that meets none of
 them if you judge it notable, and say why in `note`. Skip a day that meets one but tells you nothing
@@ -233,7 +236,12 @@ came from, so a guess is never mistaken for an established pattern:
 Populating a few months of notable days when a stock is first added is what makes the profile's
 behavior verdicts possible at all — without it, "trading personality" is guesswork.
 
-**Only do this if the price history is genuinely retrievable.** If it cannot be fetched, say so and
+Get the price history from the `market` skill's `history` command. It lists the candidate days from the
+last six months. Research the cause of each before writing it up, and skip any that tells you nothing
+about the stock. The profile run writes these entries at once, since their follow-through is already
+known.
+
+**If the history cannot be fetched**, say so and
 leave `trading_history.jsonl` empty rather than reconstructing it from memory. An invented history
 would then be used to derive a personality verdict, which would be used to make predictions — a
 fabrication at the base of that chain corrupts everything above it.

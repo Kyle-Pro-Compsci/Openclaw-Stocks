@@ -1,6 +1,6 @@
 ---
 name: gate
-description: Start every program run with this, in Phase 0, before anything else. It checks and backs up the shared files, says whether the run should go ahead (GO, or STOP with the reason), works out the session the run covers, and sets aside the run notes of an earlier failed attempt.
+description: Run first in every program, before anything else. Checks and backs up the shared files, says GO or STOP, and works out the session the run covers.
 ---
 
 # Gate

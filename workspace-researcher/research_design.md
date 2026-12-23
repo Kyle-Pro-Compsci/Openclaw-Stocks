@@ -554,7 +554,8 @@ decides what the review can do.
   (AKShare offers minute-level bars): it can produce the open, high and low with their times, the
   11:30 level, and the close, which the agent turns into a short narrative. The post-close run can
   then score morning-session calls itself; the midday run stays useful for the afternoon adjustment
-  and report.
+  and report. **Deferred (2026-12-10):** minute data is left out of the skill's first version. See
+  Item 32 (intraday data and how to analyse it).
 - **Fetch as little as possible (user, 2026-11-17).** The user has been rate-limited before, both by
   AKShare and by plain HTTP fetches. Prefer one market-wide call over one call per stock, and save
   what was fetched rather than fetching it again: `market closes` exists partly for this reason.
@@ -1121,10 +1122,51 @@ events to any question. To settle along with the points above:
   session, or before about 07:30 on the day, would stop that morning's run. The likely fix: the gate
   counts only entries the morning run wrote, for example through a `run` field that the `logs` skill
   fills in.
-* **Is an answer a logged prediction?** A 5-day call can be checked, so logging it would feed the
-  scoring. But it would then fall under the 09:15 rule and the one-call-per-target-and-horizon rule,
-  and it could clash with the morning's call on the same stock.
+* **Is an answer a logged prediction?** The user's first thought was no: keep research apart from
+  chat. But if the user steers the research on a stock, it would be odd for none of it to be kept,
+  and the agent could later contradict itself without knowing.
 * **May an answer change data files** (a profile, `sectors.md`), or only reply?
+
+**Proposed (2026-12-09), not yet decided.** Keep the *scoring* apart, not the memory. Scheduled runs
+start fresh sessions, so anything a conversation should leave behind has to be written to a shared
+file. A conversation produces four things, each with its own place:
+
+1. **A call the agent makes in chat** is recorded as a `daily market notes` entry: the question, the
+   view, and its horizon. It is not a scored prediction, because chat calls are made at any hour,
+   after less research, and shaped by how the question was put. Mixed in, they would blur the record
+   the weekly reflection learns from. It becomes a prediction only when the user says "log that",
+   and is then marked as made on request and scored separately.
+2. **Contradiction is handled by reading.** The morning run already reads recent notes. Rule: a run
+   may change a view given in the last few days, but must say so and why. The
+   one-call-per-target-and-horizon rule stays within scheduled calls; it stops a rerun contradicting
+   itself, not a change of mind.
+3. **The user's guidance stays labelled as the user's,** as with `market_background.md` against the
+   notebook. Standing instructions go to `user_research_priorities.md` as now. A view on one stock
+   could go in a user section of its profile. The weekly reflection can then compare calls the user
+   steered with calls the agent made alone.
+4. **Facts found on request** go where facts always go (a profile section, `sectors.md`), under the
+   same rules. But see the next point on when.
+
+How it fits what is built:
+
+* **Writing at the same time as a scheduled run.** `write` replaces whole files, so a chat session and
+  the morning run updating one profile would lose one change. Start with: chat may only append, to
+  notes and logs through the `logs` skill. Changes to data files are recorded as write candidates for
+  the next scheduled run, or for a `new_stock_profile.md` run the user starts. Loosen once OpenClaw's
+  handling of overlapping sessions is checked.
+* **A thin `request.md` program:** read the relevant files, search if needed, answer, and record the
+  note. A deep request about one stock runs `new_stock_profile.md`. Event research, above, fits here.
+* **`AGENTS.md`:** one line pointing to `request.md`, since a one-off question is what it is for. It
+  is at 11,340 of 12,000 characters, so anything longer means trimming first.
+* **"Next 5 days" needs price data.** Until the market data skill (Item 13) exists, such an answer is
+  narrative only and should say so.
+* **Who may ask, and where** (Item 19, safety protocols), before anyone but the user can start
+  writes.
+
+Order, after the first supervised run: the gate's `run` field; chat calls as notes, with the
+"say so when you change a view" rule; then `request.md`. Scored chat predictions and the user
+section in profiles wait until it is clear how chat is actually used. Item 28 (improvising with a
+guide book) is where this goes once the scheduled runs are trusted.
 
 ### 24. Modular programs
 
@@ -1210,6 +1252,11 @@ The user asked (2026-12-02) for a way to handle every future year, not only 2027
 * **Unscheduled closures**, rare but possible, are handled by running the same program on request.
 
 To decide: write the program now, or fill 2027 by hand once and write the program before December
+2027.
+
+**Update (2026-12-09):** filled by hand. 2026 comes from the exchange's notice, for testing this
+month. 2027 is provisional, from the State Council's notice only, because the exchanges' notice was
+not out yet. Check 2027 against it in late December. The program can wait until before December
 2027.
 
 ### 28. Improvising on requests, with a guide book — much later
@@ -1347,3 +1394,57 @@ facts as checked on 2026-11-04.
    travel with the repo.
 6. **Git on the workstation:** agent-written data, pull conflicts, and committing the agent's
    output before pulling (`CLAUDE.md` → *Deployment*).
+
+### 32. Intraday data and how to analyse it — important, later
+
+**The user's note (2026-12-10):** analysing how a day moves, minute by minute, is an important
+future step. It is left out of the first version of the market data skill (Item 13) because it will
+take a long time to get right. When it is picked up, brainstorm it thoroughly: the best ways to get,
+transform and analyse the data, and what an AI agent responds to best.
+
+**Where it would be used:** a midday run in the 11:30–13:00 break (Item 12, run schedule), which
+would compare the morning with the morning run's calls; and the post-close run, for the times of the
+day's high and low and the 11:30 level, which `morning_session` predictions need for scoring.
+
+**Questions to answer:**
+
+* Which candle size to fetch, and which to show the agent: 1, 5, 15 or 30 minutes.
+* Whether a drawn chart, as an image, helps as a supplement to the numbers.
+* Whether to attempt technical analysis, such as 顶分型 and 底分型 (top and bottom fractals).
+* Or whether to find the day's important moments and look for their reasons in the news.
+
+**First thoughts (2026-12-10), to start the brainstorm from:**
+
+* **The script measures, the model explains.** Models are weak at arithmetic over long columns of
+  numbers and at reading exact values from a chart. So the script finds the highs and lows with their
+  times, gaps, volume bursts, and limit-up hits and breaks. The agent works on why, and what next.
+* **Candle size.** Fetch the smallest available and measure from it. 1-minute data (240 bars a day)
+  is too much for the agent to read. 5-minute (48) is the usual size for a day's pattern. 15 or
+  30-minute (16 or 8) gives the rough shape of a day and compares several days.
+* **Ways to show it, to test against each other:** a list of key moments with times; the day split
+  at its turning points ("09:30–09:48 up 0.9% on heavy volume; 09:48–11:05 drifted to −0.2%"); the
+  stock, its sector and the index side by side at the same times; a short table of 15 or 30-minute
+  bars; and a chart image. Kimi K2.6 accepts images (`OPENCLAW_ENVIRONMENT.md`), but how an image
+  reaches the model, and the charting library it needs on the workstation, are unchecked.
+* **Technical analysis.** Whether chart patterns predict anything is disputed. In A-shares they may
+  matter anyway, because many individual investors trade by them. If tried: the script detects a
+  pattern by its exact definition, never the agent by eye, since a model may see patterns that are
+  not there. Each pattern is a hypothesis for the weekend reflection to score, through the market
+  notebook. Start with fractals only, not Chan theory's (缠论) higher levels.
+* **Important moments, then reasons: likely the best place to start.** The script flags a moment
+  ("10:12, volume three times normal, +1.5% in 4 minutes, sector flat") and the agent looks for news
+  around that time. The risk is explaining after the fact: a reason counts only with a dated source
+  timed before the move, otherwise "no news found".
+* **Decide early whether to keep raw minute bars.** Sources seem to keep only a few days of 1-minute
+  data, so testing patterns against history later needs bars saved from the day fetching starts. That
+  would be a script's cache outside git. It does not break the playbook's rule against storing raw
+  minute data, which is about the agent's own files.
+* **Suggested order:** (1) key moments, side-by-side moves and news, as text; (2) a format test with
+  Kimi, by Item 25's method (how data is presented to the agent): the same days in each format, with
+  questions whose answers are known; (3) script-detected patterns, logged as hypotheses and scored.
+
+**To check first:** the published research cited in these thoughts was recalled from memory, not
+read: that plots help multimodal models judge the shape of a series better than numbers do, but not
+exact values; that simple chart rules rarely beat trading costs in developed markets, with better
+evidence for short-term effects in markets of mostly individual investors; and how many days of
+minute data each source keeps. Also confirm the minute-data endpoints for each source.

@@ -1,208 +1,200 @@
-# Handover — Claude Code maintenance session
+# Handover: Claude Code maintenance session
 
-Last updated 2026-11-06, for whoever picks up this repo next (a new Claude Code session, possibly on
-a different workstation). This is a maintainer document: it is **not** a runtime instruction file
-for the OpenClaw agents. Read `CLAUDE.md` first for the architecture; this file covers where the
-work stands and how the user likes to work.
+Last updated 2026-12-23, for whoever picks up this repo next, possibly on a different computer. It is
+for maintainers. It is **not** an instruction file for the OpenClaw agents.
+
+The previous version (2026-11-06) recorded older decisions and an independent review, R1–R15. Read it
+with `git show 99f43e4:HANDOVER.md` if you need that history. Its plan and statuses are out of date.
 
 ## How to start
 
-1. Read `CLAUDE.md` (architecture, layering rule, conventions, unverified OpenClaw behavior).
-2. Read this file in full — especially **Exactly where we stopped** below.
-3. Read `workspace-researcher/research_design.md` → **Considered features** and **Open Review
-   Items** — the running list of decisions and deferred questions, with dates.
-4. Read `OPENCLAW_ENVIRONMENT.md` — what the live install actually is, checked on the workstation.
-5. Check `git status` / `git log` — the user may have committed since this was written.
+1. Read `CLAUDE.md`: the architecture, the layering rule, and the conventions.
+2. Read this file, especially *Where the work stopped*.
+3. Check `git status` and `git log`.
+4. Run the three offline tests (see *Testing*). All should pass before you change anything.
+5. Look in `workspace-researcher/research_design.md` → *Open Review Items* only for the items you need.
+   It is long.
+
+## Where the work stopped
+
+**The task:** finish the market data skill, Item 13 (market data ingestion) in `research_design.md`. The
+script is built. The programs that should use it have not been updated.
+
+**The repo is halfway through this change, so do not deploy it or do a first run yet.** The readmes
+describe the new figures, but the programs still describe the old way. For example, `logs_readme.md` no
+longer has the day's three strongest and three weakest sectors, while `post_close_results.md` still asks
+for them.
+
+### Done
+
+| File | What changed |
+|---|---|
+| `workspace-researcher/skills/market/market.py` | The script. Commands: `quote`, `bars`, `close`, `history`, `index-history`, `board`, `overnight` |
+| `workspace-researcher/skills/market/SKILL.md` | How the agent uses each command |
+| `shared_files/stock_profiles/notable_days.json` | The figures for the notable-day rules: 0.7 of the daily limit, 2× turnover, 20 sessions |
+| `shared_files/market_state/tracked_indices.json` | 上证50 and 中证1000 added, to compare large and small caps |
+| `shared_files/sectors/sectors_readme.md` | New *Price board* section: how the agent picks a sector's Eastmoney board |
+| `shared_files/sectors/sectors.md` | `- Price board: TODO — first run` added to the four sectors |
+| `shared_files/logs/logs_readme.md` | `market_closes.jsonl` fields: more market figures, sector breadth, active sectors only |
+| `shared_files/market_state/market_state_readme.md` | Trend figures come from `index-history`, swings from `close` |
+| `shared_files/stock_profiles/stock_profiles_readme.md` | Seeding uses `history`. "Well above its recent norm" became "at least twice its average over the last 20 sessions" |
+| `shared_files/market_calendar.json` | 2026 and 2027 filled in. 2027 is provisional |
+| `workspace-researcher/TOOLS.md` | Which sites opened from the home PC without a VPN |
+
+**Not reviewed by the user yet:** the edits to `sectors_readme.md`, `sectors.md`, `logs_readme.md`,
+`market_state_readme.md`, `stock_profiles_readme.md`, and `SKILL.md`, and the last fixes to `market.py`.
+They were made by script, so the user never saw them one by one. The user was asked whether to keep them
+or redo them, and has not answered. Offer to go through them first.
+
+### Next: the remaining edits
+
+The outline was approved ("Go ahead and write"). None of the edits below has been made. A single script
+that made edits 1 to 6 was rejected because it did not use the Edit tool, so its wording has not been
+reviewed either.
+
+1. **`programs/post_close_results.md`**
+   - Add the `market` skill to *Where the rules live*.
+   - Phase 1: run `close --date <the gate's session>`. It gives the figures and drafts the `market closes`
+     entry. A missing figure is a gap: leave it `null`, and do not search the web for it. Get any other
+     index, such as 北证50, with `quote`, or with `bars` for an earlier session.
+   - Phase 1, **new logic, tell the user:** if the index closes are missing because Tencent failed, stop
+     and report `incomplete`. `close` still drafts an entry in that case, and writing it would mark the
+     session as done with no prices. A rerun can recover them from daily bars.
+   - Phase 1: if limit-ups cluster in an industry with no entry in `sectors`, note a
+     `candidate sector: <name>` for `daily market notes`. Phase 7 writes it. This replaces the strongest
+     and weakest sectors as the daily way to notice new themes.
+   - Phase 2: use the same output. The script checks the first two notable-day rules, and the agent
+     judges the other two.
+   - Phase 3: ask why the tracked sectors that moved most did so, not the strongest and weakest.
+   - Phase 4: use `bars` for any other price needed for scoring.
+   - Phase 6: take the swings from the output.
+   - Phase 7: complete the draft (each sector's `note`, each stock's `notable`, the consensus, and the
+     working hypothesis) without changing its figures.
+   - Phase 8: report the tracked sectors and the industries with the most limit-ups.
+2. **`programs/morning_research.md`**
+   - Phase 0: if `market closes` lacks the last session, get its figures with `quote`.
+   - Phase 1: run `overnight` first for the figures, then search for the reasons. The U.S. 10-year yield
+     is not covered, so it still needs a dated source.
+   - Phase 2: look at which industries had the most limit-ups in the last `market closes` entry. Choose
+     the price board for any active sector without one. This is the one exception to "do not search
+     specifically to fill `TODO` fields".
+3. **`programs/new_stock_profile.md`**
+   - Phase 1: choose the sector's price board if it has none, and check the stock belongs to it with
+     `board --stock <code>`.
+   - Phase 3: seed the trading history with `history --code <code>`, and take key levels from its turning
+     points and range.
+4. **`programs/tune_guides.md`:** add `notable days` to the table of where the rules live.
+5. **`research_playbook.md` → *Output Requirements*:** one line saying that a missing figure does not
+   stop a call, but if the call leans on it, the report names the figure next to the call.
+6. **`TOOLS.md`:** say that the Eastmoney and Sina data addresses worked too, not only Tencent's.
+7. **`CLAUDE.md`:** a file-map row for the `market` skill, its status, and first-run checklist steps 6
+   (first market state), 7 (profiles) and 9 (post-close run).
+8. **`research_design.md`**
+   - Item 10 (when trading history is written): seeding is now possible.
+   - Item 13 (market data ingestion): built, with the decisions below.
+   - Item 20 (workstation setup): drop the AKShare and pandas install, and add a run of the live test.
+   - A new item on finding themes early: news, board turnover rising before price, many stocks up 5–9% in
+     one industry, and clusters of 60-day highs. Also record that the weekly scan of all boards waits
+     for `weekly_research.md` to be written.
+
+Then send the user a short debrief that names exactly what each change refers to.
+
+### After that
+
+- **Check 2027 in `market_calendar.json`** against the exchanges' own notice. It usually comes out in
+  late December, so it may be out now.
+- **Run the live test** with the VPN off (see *Testing*). It has not been run since the Eastmoney and
+  Sina commands were added to it.
+- Item 2 (end-to-end walkthrough of a run), once the programs are updated.
+- Item 31 (brief for a session on the OpenClaw workstation), only when the user asks for it.
+- Item 23 (looking into a news event on request): the gate needs a way to tell chat entries from the
+  morning run's.
+- Item 32 (intraday data): important to the user, but later. Start with a brainstorm.
+- Before the first run: Item 19 (safety protocols), Item 20 (workstation setup), and the first-run
+  checklist in `CLAUDE.md`.
+
+## Decisions about the market data skill
+
+- **Figures come from the script, not from web search.** News supplies the reasons for a move.
+- **No AKShare.** The script calls the data addresses directly and needs only `requests`.
+- **Three sources:** Tencent for prices, Eastmoney for breadth, limit-ups and sector boards, and Sina for
+  futures, currencies and commodities.
+- **The agent picks each sector's price board,** under the checks in `sectors_readme.md`, and names its
+  pick in the operations message so that the user can object.
+- **No daily ranking of all boards.** Eastmoney mixes three levels of industry board, so the top of the
+  list was mostly boards with two stocks.
+- **Left out on purpose:** northbound flows (no longer published daily), 主力资金 (an estimate by the
+  provider), margin balance (published the next day), 龙虎榜 (deferred), and intraday data (Item 32).
+- **Do not get around a site's bot protection.** This rules out imitating 同花顺's `hexin-v` cookie. Its
+  paid iFinD API is the proper route, and the user is open to paid services that improve results.
+
+### Facts about the sources, found by testing
+
+- Eastmoney gives breadth and board figures only for the latest session. For an earlier one they are gaps.
+- The date in Eastmoney's limit-up reply is the date you asked for, not the session. A day with no
+  limit-ups is therefore treated as a missing list.
+- Eastmoney sometimes sends one empty reply. The script waits and tries once more. A second empty reply
+  is treated as a block.
+- Tencent's daily bars ignore the date range and return up to 640 bars, so the script trims them.
+- The script limits how often it asks each source. Do not add faster loops or call the addresses by hand:
+  the user has been rate-limited before.
+
+## Testing
+
+Run these from the repo root. They need Python 3.14 and `requests`, and they use made-up replies, not the
+network.
+
+```powershell
+python -X utf8 maintainer_tests/test_market.py
+```
+
+```powershell
+python -X utf8 maintainer_tests/test_logs.py .
+```
+
+```powershell
+python -X utf8 maintainer_tests/test_gate.py .
+```
+
+Results on 2026-12-23: market 127, logs 52, gate 37, all passing. `overnight`, `board` and `close` were
+also run on real data from the home PC on 2026-12-21. That `close` covered an earlier session, so
+breadth and sector figures have not yet been seen in a full real run of `close`.
+
+**The live test is not in git.** `live_tests/market_live_test.py` stays on the home PC on purpose. The user
+runs it by hand with the VPN off and it saves its results to a file. One thing to check in it: the board
+code for 白酒Ⅱ (BK1277) was written without being verified. `board --find 白酒` will show the right one.
+
+`SYSTEM_WALKTHROUGH.md` is also only on the home PC. Nothing here depends on it.
 
 ## How the user likes to work
 
-These were saved as Claude memory on the old workstation; memory does not travel with the repo, so
-they are copied here. Re-save them as memory on the new machine if you can.
+These come from Claude's memory on the home PC, which does not travel with the repo. Save them as memory
+on the new computer.
 
-- **Plain wording.** The previous maintainer session (Opus 5.0) wrote in compressed, aphoristic
-  style the user found hard to follow. Write repo documents plainly, with an example where it helps.
-  When reviewing, quote any unclear line and propose a concrete rewrite.
-- **Always gloss numbered references.** Never write a bare "Item 7" or "R3" — add what it is in
-  brackets, every time: "Item 7 (stop tracking agent-written data in git)".
-- **Keep the user able to follow the whole system's logic.** Rewrite section by section, not line
-  by line, and never change logic significantly without flagging it first.
-- **The user reviews every edit** (manual permission mode). Make edits in readable, focused pieces.
-  If the user rejects a batch, stop and ask — don't assume which parts they objected to.
-- **Push back.** The user explicitly wants a second opinion and real design debate, not agreement.
-- **`CLAUDE.md`, `claudetodo.txt`, and this file are tracked in git on purpose** during setup, even
-  though they deploy into `~/.openclaw/` where the agent could read them. Don't push deployment
-  changes unless the user raises it.
-- **Independent review agents** have been useful: the user has approved spawning a subagent with
-  the full context (goals, files, OpenClaw facts) to critique a design and trace a hypothetical run.
-- Commit only when asked; leave pushing to the user.
+- **Use the Edit tool for every change to a project file,** in small, readable pieces. The user reviews
+  each edit. Never batch edits through a script. If an edit is rejected, stop and ask.
+- **Outline first, then write, then a short debrief.** Wait for approval of the outline.
+- **Plain wording.** When a line in a document is unclear, quote it and propose a rewrite. In chat, name
+  the exact field, file or figure an option refers to, never "those fields" or "the safeguards".
+- **Explain every numbered reference,** each time: "Item 13 (market data ingestion)".
+- **The user's ideas are proposals to test, not orders.** Push back with evidence. Act on their decisions,
+  and debate the rest.
+- **Flag every change of logic** before making it.
+- **No unnecessary lines in readmes.** Add a line only if the agent reading that file needs it there.
+- **Test Python scripts for real** before calling them finished.
+- Commit only when asked. The user does the pushing.
+- Update this file only when asked.
+- `CLAUDE.md`, `claudetodo.txt` and this file are in git on purpose during setup. Do not suggest removing
+  them.
+- Use they/them for the user.
 
-## Exactly where we stopped (2026-11-05)
+## The computers
 
-**Stage 1 is finished, uncommitted, and with the user to review:**
+- **Home PC:** where Claude Code has been running, through a VPN. With the VPN off it sees the same kind
+  of network as the OpenClaw workstation, but Claude Code cannot run then.
+- **OpenClaw workstation:** a separate machine in mainland China with no VPN, where the system will run.
+  Everything known about it is in `OPENCLAW_ENVIRONMENT.md`, which describes an older OpenClaw version.
+- **The user's travel computer:** nothing is known about it yet. Check for Python 3.14 and `requests`
+  first.
 
-- **Run folders.** `run notes` files now live at `runs/<run name>/<YYYY-MM-DD>.md`
-  (`runs_readme.md`). Every program has a `Run name:` line under its title; `morning_analysis.md`
-  says it continues `morning_research.md`'s file. No `.gitkeep`: writing a file creates its folder
-  (still to confirm on the workstation).
-- **`new_stock_profile.md` is approved and wired in:** `AGENTS.md`, `morning_research.md` Phase 4
-  step 2, and the `CLAUDE.md` file map, token registry, and first-run checklist.
-- **`AGENTS.md` trimmed to about 11,400 characters.** The installed limit is 12,000, and above it the
-  middle of the file is replaced by a digest. Only unused template text was removed: *First Run*,
-  the heartbeat-vs-cron lists, *Make It Yours*, and *Related*.
-- **`CLAUDE.md`:** new *Program file format* section (the agreed layout for all programs). The
-  *Unverified* section is now *OpenClaw behavior*, which points to `OPENCLAW_ENVIRONMENT.md` and
-  lists only what still needs a live test.
-- **`research_design.md`:** new Item 18 (no append action), Item 19 (safety protocols), and Item 20
-  (workstation setup).
-
-**Next (user, 2026-11-06):** settle the baseline before drafting any skill, starting with Item 12
-(run schedule) and Item 9 (log schema gaps).
-
-**Waiting on the user:** the four questions on Item 19 (safety protocols): does the OpenClaw account
-have admin rights, can that machine reach the whole internet, can it push to GitHub, and does the
-Feishu group contain only people trusted to instruct the agent.
-
-## Two machines
-
-Claude Code runs on the user's **home PC**. OpenClaw runs on a separate **OpenClaw workstation** that
-this session cannot reach, so everything known about that machine comes from
-`OPENCLAW_ENVIRONMENT.md`. Name the machine every time.
-
-**Python:** the home PC has none. Before writing the append skill or any other Python skill, stop and
-ask the user to install it, so the code can really be tested (user, 2026-11-06). Match the OpenClaw
-workstation's version, 3.14.
-
-## Decisions on 2026-11-06
-
-- **Update OpenClaw: yes.** It needs more than one command; see Item 20 (workstation setup), step 1.
-- **Baseline before skills:** Item 12 (run schedule) and Item 9 (log schema gaps) come first.
-- **Simplified Chinese is the final output language.** English for testing. Recorded in
-  `research_design.md` → *Considered features*, to explore later.
-
-## Decisions on 2026-11-03 → 11-05
-
-- **Keep `morning_research.md` and `morning_analysis.md` as two files.** Most of the hand-off exists
-  because of compaction and the two reports, not the split, so merging would save little.
-- **No new "module" layer.** Reusable methods go in `research_playbook.md`; reusable whole tasks are
-  their own program. Extractions happen during Stage 4 of the order below. The strongest case is
-  *Forming calls* and *Prediction or view*, which the midday run will need and which overlap
-  the playbook's *Taking a stance*.
-- **Run names are a field in each program**, not a table. The duplicate check is a maintainer rule,
-  at the time a program is written (`CLAUDE.md` → *Program file format*).
-- **Trading history seeding waits for Item 13 (market-data skill).** No seeding from press reports.
-- **Rewrites happen before the first run.** The user does not want to sort a rewrite's problems from
-  a run's problems. This reverses an earlier suggestion to do Item 15 (full clarity rewrite) after it.
-- **Memory flush stays on.** Extra files in `workspace-researcher/memory/` are fine.
-- **Append by a small skill** (Item 18), if it works out.
-
-## Decisions 2026-10-27 → 11-02
-
-- **R6 (two reports vs. `AGENTS.md`) — done.** `AGENTS.md` describes both reports; the "don't paste
-  full reports" rule now applies to chat answers only; program-requested Feishu reports need no
-  permission. Each report opens with a 3–5 line summary. The research report is always saved in
-  `run notes` under `## Research report`; if mid-run sending fails, the analysis sends it first.
-  Reports stay full-length for now (condensing for Feishu is a considered feature).
-- **The researcher sends reports to Feishu directly** for now. The supervisor (`workspace/`) is
-  still the default template.
-- **`AGENTS.md` is out of date** compared with the programs (user, 2026-10-27). Treat it as needing
-  a full review pass. Spotted so far: the role section says "produce specific, falsifiable
-  predictions", which predates the prediction-or-view split.
-- **Multi-agent ideas** recorded in `research_design.md` → *Considered features*: first use case is
-  the supervisor as dispatcher (answers Feishu questions, hands work to the researcher without
-  interrupting scheduled runs, answers "help" with a command list — add a stock, switch
-  active/passive, stop following, research a topic); a checker agent to keep tabs on; a trading
-  agent separated for safety, only after a scored track record exists.
-- **R7 (first run stalls on empty files) — done.** Gaps are filled gradually: morning Phase 2 fills
-  `TODO` sector fields from today's findings; morning Phase 4 fills gaps listed in
-  `stock_profile.json`'s `sections_needing_refresh` from today's findings only (no extra searches,
-  no opening the heavier files). Weekly research Phases 3–4 actively research remaining gaps in
-  both files. `stock_profiles_readme.md`: each file keeps its own `sections_needing_refresh` list.
-- **First run plan.** No profiles are needed before it. A setup-only `baseline_setup.md` was drafted
-  and **rejected**: it was an original program, not a test of real functions. Replaced by
-  `new_stock_profile.md` — a reusable per-stock program, run once per stock (ideally its own
-  session) before the first morning run, so that the first morning run is a normal, timeable day.
-  Writing after each stock is fine there: one stock, no logs, research finished first.
-- **Skills:** the research judgement stays a program; skills are for the mechanical parts
-  (fetching price history and financials) — Item 13.
-- **Item 17 (market state) added** to `research_design.md`: nothing stores the market's phase,
-  narrative, or mood between runs. Proposed a `market_state.md` file like `sectors.md` for the whole
-  market; separate phase (weeks–months), mood (daily), and driver.
-
-### Independent review findings R1–R15 (2026-10-19) — status
-
-| # | Finding | Status |
-|---|---|---|
-| R1 | Every call would land in `prediction log` | **Done** — the hybrid *Prediction or view* rule (Item 16) |
-| R2 | "Prior positions" read after research overwrote them | **Done** — research records before-update views in `run notes` |
-| R3 | Quiet-stock reads lacked data | **Done** — `tracking` tiers; every active stock is researched daily |
-| R4 | Wording assumed the market had already traded | **Mostly done** — "up to the start of today's session" rule; Asian opens moved to analysis. Still open: `morning_research.md` Phase 5 says to record "today's move" in `recent_activity`, before the market has traded. Fix with Item 10 (when `trading_history.jsonl` is written) |
-| R5 | Compaction can erase the program's own steps and read-check tokens | **Done** — re-read each phase's section; tokens written to `run notes` |
-| R6 | Two reports conflict with `AGENTS.md`; mid-run sending unverified | **Done** (2026-10-27) — see above |
-| R7 | First run stalls on empty files (`TODO` sectors, no profiles) | **Done** (2026-10-30) — gradual gap-filling, plus `new_stock_profile.md` |
-| R8 | Analysis rules contradict on re-opening files | **Mostly done** — Phase 0 now reads the profiles. Still open: Phase 1 says to work only from two `run notes` sections, which do not hold key levels. One sentence to fix |
-| R9 | Item 9 (log timezone/IDs) must be fixed before the first run; nothing writes `market outcomes` yet | Pending, both halves — `daily_reflection.md` is still a stub. See the *Not yet in the order* list |
-| R10 | Unverified whether "append" exists as a tool action | **Answered: it does not.** Solution is Item 18 (no append action); on the first-run checklist |
-| R11 | Stale reference in `morning_analysis.md` → *Where the rules live*: "(Phase 3)" should be "(Phase 5)" | Pending, trivial |
-| R12 | Research Phase 0 asks questions answered by files it doesn't read yet | Pending — move them to Phases 2 and 3 |
-| R13 | A sector's first sighting is usually dropped, so "comes up twice" never triggers | Pending — `candidate sector:` prefix, exempt from dropping |
-| R14 | Nothing triggers sectors-readme route 2 (watchlist sectors); watchlist sector names don't match `sectors.md` names | Partly addressed — `new_stock_profile.md` Phase 1 creates the stock's sector entry, matching names by meaning. Name mismatch itself still open |
-| R15 | Label vocabularies are copied into research Phase 2 and have drifted (`unsure`) | Pending — keep the lists only in the readme |
-
-### Not yet in the order below (audit, 2026-11-06)
-
-The user asked what had been left behind. Each of these is open in the current files, but no step
-below covers it. Place them when Item 12 (run schedule) is settled.
-
-- **No post-close program.** The morning programs rely on it for `market outcomes`, `recent_activity`,
-  `open_question` flags, and a record of yesterday's close.
-- **Item 10 (when `trading_history.jsonl` is written)** — decided, but not applied to the programs.
-- **Item 13 (market data skill)** — is it needed before the first run, or can web search carry it?
-- **Item 1 (readme-before-write audit)**.
-- **Item 3 (stock profile staleness)** — mostly answered; check the morning run acts on it, then close.
-- **Item 4 (sector and stock methodology review)**.
-- **Item 5 (analysis writing back to sector entries)**.
-- **Item 16's knock-on** — *Taking a stance* in the playbook still asks every stance for a confidence.
-- **`weekly_research.md` open questions** — where the baseline is stored; decide with Item 17 (no
-  running record of the market's overall state).
-- **Context on a heavy news day.** The 15 October review put a heavy day close to the context limit.
-  Item 20 (workstation setup) covers the `web_fetch` cap, but nobody has checked the total since the
-  programs changed. Session pruning is off. Check during Item 2 (walkthrough of a whole run).
-
-`claudetodo.txt` was checked as well: its questions on the morning programs and on
-`stock_profiles_readme.md` have been handled. What remains is reviewing both JSON templates after a
-real run or two.
-
-### Suggested order from here
-
-The rule: settle the shape of the data before the steps that use it.
-
-1. **Stage 1** — done, see *Exactly where we stopped*.
-2. **Item 12 (run schedule), skeleton only** — which runs exist and which task goes in which run. A
-   decision table, not new programs. Also decide whether the post-close program must be written
-   before the first run or only designed.
-3. **Data shapes:**
-   - Item 17 (no running record of the market's overall state);
-   - Item 9 (log schema: Shanghai trading date, IDs, outcome verdict), with Item 18 (the append
-     skill), so the script can check the final schema;
-   - R13, R14, R15 (sector naming and labels).
-4. **The morning programs:** the moves from Item 12, market-state wiring, R8, R11, R12, Item 14
-   (free-form thinking step), and the repo changes listed in Item 20 (workstation setup).
-5. **Consistency:** Item 8 (drift cleanup), the full `AGENTS.md` review (stay under 12,000
-   characters), and moving reusable methods into the playbook.
-6. **Item 15** (full clarity rewrite).
-7. **Item 2** (independent walkthrough of a whole run).
-8. **First run:** user fills `tracked_stocks.json` (10+ stocks), runs `new_stock_profile.md` per stock
-   (supervised, untimed), then the first morning run, timed (08:00 start, report due by 09:00).
-
-**In parallel, on the OpenClaw workstation:** Item 20 (workstation setup) and Item 19 (safety
-protocols). All of it must be done before step 8. The OpenClaw update comes first.
-
-## Facts established
-
-- **OpenClaw:** facts about the live install are in `OPENCLAW_ENVIRONMENT.md`, and what is still
-  unverified is in `CLAUDE.md` → *OpenClaw behavior*. Skills are `SKILL.md` instructions plus optional
-  scripts run via the `exec` tool.
-- **Model:** the user plans to use Moonshot Kimi (K2.6 has a ~256K context window). Pricing is
-  low enough that results matter more than cost, but write efficiently.
-- **Market timing (Shanghai):** KOSPI and Nikkei open 08:00; A-shares auction 09:15, open 09:30;
-  Hong Kong opens 09:30; lunch break 11:30–13:00; close 15:00.
+Never commit `openclaw.json`, credentials, or the `reference/` folder.
