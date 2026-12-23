@@ -19,5 +19,8 @@
 !.gitignore
 !OPENCLAW_ENVIRONMENT.md
 
+# Offline tests for the skills' scripts, for maintainers only
+!maintainer_tests/**
+
 # Python's compiled-file cache, created when a skill's script runs
 __pycache__/
